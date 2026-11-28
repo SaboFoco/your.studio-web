@@ -1565,6 +1565,10 @@
     }
 
     var out = { version: 2, format: format, mode: mode, sector: str(c0.sector, 36).toUpperCase(), brand: { name: name, qrSeed: str(b0.qrSeed, 60) || slugOf(name), bonusText: str(b0.bonusText, 70) } }
+    var source = obj(c0.source)
+    if (Number.isSafeInteger(source.pageId) && source.pageId > 0 && str(source.title)) {
+      out.source = { pageId: source.pageId, title: str(source.title, 150) }
+    }
     out.headerSubtitle = str(c0.headerSubtitle, 90)
     out.chartWatermark = str(c0.chartWatermark, 48).toUpperCase()
     out.palette = palette
@@ -2493,6 +2497,58 @@
     })
   }
 
+  // Both clients use the same query and map the returned extract to the same four acts.
+  function researchURL(topic) {
+    var query = str(topic, 180).replace(/^\s*(?:fammi|crea|spiegami|parlami|scrivi)\s+(?:un reel\s+)?(?:su(?:l|lla)?\s+)?/i, '')
+    if (!query) throw new Error('Scrivi un argomento da cercare.')
+    return 'https://it.wikipedia.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrlimit=4&prop=extracts%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=4&format=json&formatversion=2&origin=*&gsrsearch=' + encodeURIComponent(query)
+  }
+
+  function fromResearch(topic, response, opts) {
+    if (obj(response).error) throw new Error('Wikipedia non ha completato la ricerca. Riprova tra poco.')
+    opts = obj(opts)
+    var words = function (v) { return str(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]+/g) || [] }
+    var ignored = 'fammi crea scrivi reel video spiega spiegami parlami fare come cosa della delle degli sulla sullo quale quali differenza differenze confronto vantaggi guida breve italiano italia'.split(' ')
+    var terms = words(topic).filter(function (w) { return (w.length >= 3 || w === 'ai') && ignored.indexOf(w) < 0 })
+    var pages = arr(obj(obj(response).query).pages).map(obj).sort(function (a, b) { return (a.index || 0) - (b.index || 0) })
+    for (var i = 0; i < pages.length; i++) {
+      var page = pages[i], sourceTitle = str(page.title, 150)
+      if (!Number.isSafeInteger(page.pageid) || !sourceTitle || Object.prototype.hasOwnProperty.call(obj(page.pageprops), 'disambiguation')) continue
+      var titleWords = words(sourceTitle)
+      if (!terms.some(function (w) { return titleWords.indexOf(w) >= 0 })) continue
+      var fullText = typeof page.extract === 'string' ? page.extract.slice(0, 1800) : ''
+      var sentences = fullText.replace(/\s+/g, ' ').match(/[^.!?]*(?:[.!?](?!\s|$)[^.!?]*)*[.!?](?=\s|$)/g) || []
+      var facts = sentences.map(function (x) { return x.trim() }).filter(function (x) { return x.length >= 35 && x.length <= 202 && !/^(?:[.!?]|[a-zà-ù]\s)/.test(x) }).slice(0, 4)
+      if (facts.length < 2) continue
+      var intro = 'Ecco cosa sapere su ' + sourceTitle + '.'
+      var outro = 'La fonte è Wikipedia, voce ' + sourceTitle + '.'
+      var brand = str(obj(opts.brand).name, 28) || 'Studio'
+      var config = validate({
+        format: opts.format, mode: 'explainer', brand: { name: brand }, palette: opts.palette,
+        source: { pageId: page.pageid, title: sourceTitle }, headerSubtitle: 'Fonte: Wikipedia · ' + sourceTitle,
+        intro: { title: sourceTitle, subtitle: 'Dalla ricerca web', speech: intro },
+        chapters: facts.map(function (text) { return { html: esc(text), speech: text } }),
+        provocation: { line1: 'Vuoi approfondire?', line2: 'Consulta la fonte', speech: 'Per approfondire, consulta la fonte.' },
+        cta: { badge: 'FONTE · WIKIPEDIA', speech: outro },
+      })
+      var script = [{ label: 'HOOK', text: intro }].concat(facts.map(function (text) {
+        return { label: 'VALORE', text: text }
+      }), [{ label: 'CTA', text: outro }])
+      script.forEach(function (line) { line.seconds = Math.max(2, Math.ceil(line.text.split(/\s+/).length / 2.6)) })
+      return { config: config, draft: { titles: [sourceTitle], body: facts.join('\n\n'), script: script, cta: outro, hashtags: [] } }
+    }
+    throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Prova un argomento più preciso o parti da un copione.')
+  }
+
+  function validateDirection(input) {
+    var value = typeof input === 'string' ? JSON.parse(input) : input
+    if (!str(obj(obj(value).intro).title) || !arr(obj(value).chapters).some(function (chapter) {
+      var c = obj(chapter)
+      return str(c.speech) || str(c.html) || str(c.text)
+    })) throw new Error('La regia è incompleta: servono un titolo e almeno una scena con contenuto.')
+    return validate(value)
+  }
+
   /* ---------- zero-AI generator: a topic → VIDEO_CONFIG + post draft (built-in knowledge base, real maths, no network) ---------- */
   /* Points: [question, answer title, answer text, scene?, big?]: every chapter asks a short question, then shows and says the answer
      (never "chiediti", "dipende", "verifica tu"). In texts {a:…} {b:…} {g:…} become hl-a / hl-b / hl-gold. '#' in titles = number of points.
@@ -3362,7 +3418,7 @@
   var api = {
     version: 2, formats: FORMATS, modes: MODES, modeNames: MODE_NAME,
     scenes: IDS.map(function (id) { return { id: id, name: META[id][0] } }),
-    validate: validate, plan: plan, draw: draw, locate: locate, fromBeats: fromBeats, fromTopic: fromTopic, guess: guess, numberIn: numberIn, plain: plain,
+    validate: validate, plan: plan, draw: draw, locate: locate, fromBeats: fromBeats, fromTopic: fromTopic, researchURL: researchURL, fromResearch: fromResearch, validateDirection: validateDirection, guess: guess, numberIn: numberIn, plain: plain,
     samples: SAMPLES, selfCheck: selfCheck, catalog: catalog,
     icons: Object.keys(ICONS), layouts: Object.keys(LAYOUTS).map(function (id) { return { id: id, name: LAYOUTS[id][0] } }),
     domains: Object.keys(DOMAINS).map(function (id) { return { id: id, name: DOMAINS[id][0] } }),
