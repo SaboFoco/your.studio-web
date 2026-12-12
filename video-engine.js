@@ -597,6 +597,16 @@
     batteria: function (k, t) { rr(-96, -50, 176, 100, 18); fill(P.deep); sk(); rr(80, -22, 18, 44, 6); fill(WH); rr(-83, -37, 150 * (0.2 + 0.78 * frac(t * 0.3)), 74, 10); fill(k) },
     lampadina: function (k, t) { for (var i = 0; i < 5; i++) { var a = PI * (1.1 + i * 0.2); path([[cos(a) * 92, -22 + sin(a) * 92], [cos(a) * 118, -22 + sin(a) * 118]]); stroke(A(P.gold, 0.5 + 0.5 * sin(t * 4)), 10, 'round') } c.beginPath(); c.arc(0, -22, 70, PI * 0.8, PI * 2.2); c.lineTo(30, 50); c.lineTo(-30, 50); c.closePath(); fill(A(P.gold, 0.9)); sk(); rr(-32, 60, 64, 14, 7); fill(WH); rr(-22, 80, 44, 14, 7); fill(WH) },
     ingranaggio: function (k, t) { c.save(); c.rotate(t * 0.8); for (var i = 0; i < 8; i++) { c.rotate(PI / 4); rr(-17, -100, 34, 40, 6); fill(k) } circ(0, 0, 72); fill(k); circ(0, 0, 30); fill(P.deep); c.restore() },
+    telescopio: function (k, t) {
+      path([[0, 3], [-56, 95], [0, 76], [56, 95], [0, 3]]); stroke(A(WH, 0.8), 11, 'round')
+      circ(0, 3, 10); fill(P.gold)
+      c.save(); c.translate(0, -18); c.rotate(-0.49 + 0.08 * sin(t * 0.65))
+      rr(-96, -16, 46, 32, 7); fill(A(WH, 0.65))
+      rr(-67, -27, 119, 54, 13); fill(k); sk(8)
+      rr(45, -38, 48, 76, 11); fill(P.deep); sk(8)
+      path([[77, -21], [77, 21]]); stroke(k, 7, 'round')
+      c.restore()
+    },
     occhio: function (k, t) { c.save(); c.scale(1, frac(t * 0.4) < 0.04 ? 0.15 : 1); c.beginPath(); c.moveTo(-104, 0); c.quadraticCurveTo(0, -96, 104, 0); c.quadraticCurveTo(0, 96, -104, 0); fill(WH); circ(0, 0, 40); fill(k); circ(0, 0, 17); fill(P.deep); c.restore() },
     carrello: function (k) { rr(-38, -78, 42, 42, 6); fill(k); rr(12, -68, 44, 32, 6); fill(A(k, 0.7)); path([[-102, -72], [-72, -72], [-46, 40], [66, 40], [86, -40], [-62, -40]]); sk(12); circ(-30, 74, 16); fill(WH); circ(56, 74, 16); fill(WH) },
     auto: function (k) { path([[-60, -10], [-36, -62], [40, -62], [66, -10]], true); fill(A(k, 0.6)); sk(8); rr(-104, -12, 208, 62, 20); fill(k); sk(8); [-56, 56].forEach(function (x) { circ(x, 54, 24); fill(P.deep); sk(8) }) },
@@ -723,6 +733,7 @@
     codice: ['codice', 'programm', 'software', 'sviluppat', ' api'],
     batteria: ['batteria', 'consumo', 'autonomia', 'ricaric'],
     ingranaggio: ['impostazion', 'processo', 'automat', 'meccanism', 'configur', 'funziona'],
+    telescopio: ['telescop', 'osservatorio', 'osservatori astronomici'],
     occhio: [' vede', 'guarda', 'trasparen', 'visibil', 'osserv'],
     carrello: ['spesa', 'acquist', 'negozio', 'supermercat', 'compri'],
     auto: [' auto ', 'macchina', ' guida', 'viaggi', 'benzina'],
@@ -921,6 +932,7 @@
     trasporti: ['Trasporti', 'auto bici treno nave carburante mappa', ['traspor', 'traffico', 'mobilit', ' auto', 'treno', 'bici', 'pendolar']],
     lavoro: ['Lavoro', 'valigetta documento calendario grafico gruppo laptop', ['lavor', 'ufficio', 'carriera', 'colloqui', 'aziend', 'impres', 'capo ']],
     formazione: ['Formazione', 'laurea libro matita lavagna lampadina calcolatrice', ['scuola', 'studi', 'universit', 'esame', ' corso', 'impar', 'formazion', 'insegn']],
+    astronomia: ['Astronomia', 'telescopio stella globo razzo sole ricerca', ['astronom', 'telescop', 'galassi', 'orbita', 'astronaut', 'nebulos']],
     scienza: ['Scienza', 'atomo provetta dna razzo lampadina ricerca', ['scienz', 'ricerca', 'esperiment', 'fisic', 'chimic', 'scopert']],
     ambiente: ['Ambiente', 'foglia albero riciclo goccia sole montagna', ['ambient', 'clima', 'inquin', 'sostenib', 'ecolog', 'natura', 'green']],
     energia: ['Energia', 'fulmine batteria sole pannello pala presa', ['energi', 'elettric', 'solare', 'rinnovabil', ' gas', 'consumi']],
@@ -1541,7 +1553,7 @@
     var c0 = input
     if (typeof c0 === 'string') { try { c0 = JSON.parse(c0) } catch (e) { c0 = {} } }
     c0 = obj(c0)
-    var format = FORMATS[c0.format] ? c0.format : '9:16'
+    var format = Object.hasOwn(FORMATS, c0.format) ? c0.format : '9:16'
     var data0 = arr(c0.data).filter(function (d) { return d && typeof d === 'object' }).slice(0, 40)
     var items0 = arr(c0.items).filter(function (d) { return d && typeof d === 'object' }).slice(0, 8)
     var hasB = data0.some(function (d) { return isFinite(num(d.b, NaN)) })
@@ -1569,6 +1581,8 @@
     if (Number.isSafeInteger(source.pageId) && source.pageId > 0 && str(source.title)) {
       out.source = { pageId: source.pageId, title: str(source.title, 150) }
     }
+    if (Number.isFinite(c0.targetSeconds)) out.targetSeconds = clampN(c0.targetSeconds, 20, 45)
+    if (c0.editorial === true) out.editorial = true
     out.headerSubtitle = str(c0.headerSubtitle, 90)
     out.chartWatermark = str(c0.chartWatermark, 48).toUpperCase()
     out.palette = palette
@@ -1659,7 +1673,7 @@
       if (ch.scene === undefined) delete ch.scene
     })
     if (mode === 'explainer') { // not about money: coins, ETFs and stock charts would mislead, so the topic's own icons
-      var lineOf = function (ch) { return ch.title + ' ' + plain(ch.html) + ' ' + (ch.q || '') } // title first: its words pick the icons
+      var lineOf = function (ch) { return ch.title + ' ' + plain(ch.html) + ' ' + (ch.q || '') + ' ' + (ch.speech || '') } // title first: its words pick the icons
       var talk = chapters.filter(function (ch) { return moneyTalk(lineOf(ch)) }).length
       var noMoney = talk < Math.max(1, Math.ceil(chapters.length / 3)) && !moneyTalk(intro.title)
       var dom = domainOf(intro.title + ' ' + chapters.map(lineOf).join(' ')), prevL = ''
@@ -1688,16 +1702,17 @@
 
     var t0 = obj(c0.cta), defs = /yourv/i.test(name) ? FEATURES_YV : FEATURES_GEN
     var feats = arr(t0.features).map(obj).map(function (f) { return { title: str(f.title, 34), desc: str(f.desc, 72) } }).filter(function (f) { return f.title }).slice(0, 4)
-    while (feats.length < 4) feats.push(defs[feats.length])
+    if (!t0.compact) while (feats.length < 4) feats.push(defs[feats.length])
     out.cta = {
       badge: str(t0.badge, 60) || 'Tutto più chiaro, in un posto solo.', subtitle: str(t0.subtitle, 110), features: feats,
-      button: str(t0.button, 28) || 'Link in bio', speech: spoken(t0.speech, 260) || spoken('Scopri ' + name.replace(/€/g, 'e').replace(/\$/g, 's') + '. Link in bio.'), // "Yourvest", not "Yourv euro $t"
+      button: str(t0.button, 28) || 'Link in bio', speech: spoken(t0.speech, 260) || spoken('Scopri ' + name.replace(/€/g, 'e').replace(/\$/g, 's') + '. Link in bio.'),
     }
+    if (t0.compact) out.cta.compact = true
     var tm = obj(c0.timing), tot = num(tm.totalDurationSec, 0)
     out.timing = { bodyEndP: clampN(num(tm.bodyEndP, num(tm.chartEndP, 0.72)), 0.3, 0.95), freezeEndP: clampN(num(tm.freezeEndP, 0.76), 0.3, 0.97), provEndP: clampN(num(tm.provEndP, 0.87), 0.3, 0.99) }
     if (tot > 0) out.timing.totalDurationSec = clampN(tot, 10, 180)
     if (isFinite(num(c0.speed, NaN))) out.speed = clampN(num(c0.speed, 1), 1, 2) // default playback speed for plan()
-    out.disclaimer = str(c0.disclaimer, 120) || DISCLAIMER
+    out.disclaimer = c0.disclaimer === false ? false : str(c0.disclaimer, 120) || DISCLAIMER
     return out
   }
 
@@ -1732,9 +1747,19 @@
       // the question is said first: its share of the words is how long the answer waits
       s.qd = ch.q ? clampN(s.dur * words(ch.q) / Math.max(words(ch.speech), words(ch.q) + 1), Math.min(0.6 / sp, s.dur * 0.3), s.dur * 0.45) : 0
     })
-    add('freeze', FREEZE / sp, 0)
+    add('freeze', (cfg.editorial ? 0.6 : FREEZE) / sp, 0)
     add('provocation', given(d.provocation) || est(cfg.provocation.speech, 3.6, 0.9), 0, cfg.provocation.speech)
-    add('cta', given(d.cta) || est(cfg.cta.speech, 4.6, 2.2), 0, cfg.cta.speech)
+    add('cta', given(d.cta) || est(cfg.cta.speech, cfg.editorial ? 3.2 : 4.6, cfg.editorial ? 0.95 : 2.2), 0, cfg.cta.speech)
+    // Pad the reading time while retaining the entire measured or estimated narration.
+    if (cfg.targetSeconds && t < cfg.targetSeconds / sp) {
+      var extra = (cfg.targetSeconds / sp - t) / cfg.chapters.length
+      t = 0
+      segs.forEach(function (s) {
+        if (s.kind === 'chapter') s.dur += extra
+        s.start = t
+        s.end = t += s.dur
+      })
+    }
     var ch = segs.filter(function (s) { return s.kind === 'chapter' })
     var pl = {
       cfg: cfg, format: cfg.format, mode: cfg.mode, W: f.W, H: f.H, u: f.u, total: t, speed: sp, segs: segs, chSegs: ch,
@@ -1881,6 +1906,7 @@
     c.fillStyle = BG; c.fillRect(0, 0, W, H)
     glow(W * (0.14 + 0.03 * sin(t * 0.3)), H * (0.14 + 0.02 * cos(t * 0.25)), R * 0.48, pa.a, 0.14)
     glow(W * (0.86 + 0.03 * cos(t * 0.27)), H * (0.86 + 0.02 * sin(t * 0.22)), R * 0.48, pa.b, 0.13)
+    if (pl.cfg.editorial) return
     var g = 28 * u
     c.beginPath()
     for (var x = 0; x <= W; x += g) { c.moveTo(x, 0); c.lineTo(x, H) }
@@ -1927,6 +1953,7 @@
 
   /* ---------- live commentary (broadcast lower-third) ---------- */
   function banner(pl, R, bt) {
+    if (pl.cfg.editorial) { editorialBanner(pl, R, bt); return }
     var cfg = pl.cfg, u = pl.u, pa = cfg.palette, st = chapterAt(pl, bt), ch = cfg.chapters[st.i]
     var acc = colOf(pa, ch.accent, pa.a)
     if (cfg.mode === 'race') { var ip = interp(cfg, fidx(pl, bt)), ld = leader(cfg, ip.a, ip.b); acc = ld.who === 'b' ? pa.b : pa.a }
@@ -2355,10 +2382,10 @@
   function ctaOverlay(pl, lt, now) {
     var L = pl.L, u = pl.u, cfg = pl.cfg, pa = cfg.palette, T = cfg.cta
     var cardW = L.wide ? Math.min(pl.W - 2 * L.pad, 780 * u) : pl.W - 2 * L.pad, ip = (L.tall ? 22 : 26) * u, inW = cardW - 2 * ip
-    var cols = L.tall ? 1 : 2, fg = 10 * u, fw = (inW - (cols - 1) * fg) / cols, fh = (L.tall ? 62 : 58) * u, rows = 4 / cols
+    var cols = L.tall ? 1 : 2, fg = 10 * u, fw = (inW - (cols - 1) * fg) / cols, fh = (L.tall ? 62 : 58) * u, rows = Math.ceil(T.features.length / cols)
     var sF = T.subtitle ? fit(toks(T.subtitle), inW, 2 * 15 * u * 1.35, 15 * u, 10 * u, 500, FD, 1.35) : null
     var badgeH = 28 * u, brandH = 46 * u, btnH = 50 * u
-    var h = ip + badgeH + 14 * u + brandH + (sF ? 10 * u + sF.h : 0) + 20 * u + rows * fh + (rows - 1) * fg + 24 * u + btnH + (cfg.brand.bonusText ? 30 * u : 0) + ip
+    var h = ip + badgeH + 14 * u + brandH + (sF ? 10 * u + sF.h : 0) + Math.max(0, rows - 1) * fg + rows * (fh + 4 * u) + 32 * u + btnH + (cfg.brand.bonusText ? 30 * u : 0) + ip
     var sc = Math.min(1, (L.y1 - L.y0) / h)
     var x0 = (pl.W - cardW) / 2, y0 = (L.y0 + L.y1) / 2 - h / 2
     var kc = kin(lt, 0, 20 * u)
@@ -2383,7 +2410,7 @@
       })
       y += brandH
       if (sF) { y += 10 * u; var sy = y; withKin(kin(lt, 0.3, 10 * u), function () { paint(sF, cx, sy, 'center', '#cbd5e1', pa) }); y += sF.h }
-      y += 20 * u
+      y += rows ? 16 * u : 8 * u
       T.features.forEach(function (f, k) {
         var col = k % cols, row = Math.floor(k / cols), fx = x0 + ip + col * (fw + fg), fy = y + row * (fh + fg), acc = k % 2 ? pa.b : pa.a
         withKin(kin(lt, 0.4 + 0.1 * k, 14 * u), function () {
@@ -2398,7 +2425,7 @@
           paint(dF, tx, fy + fh * 0.5, 'left', '#94a3b8', pa)
         })
       })
-      y += rows * fh + (rows - 1) * fg + 24 * u
+      y += rows * (fh + 4 * u) + Math.max(0, rows - 1) * fg + (rows ? 16 : 24) * u
       var yb = y
       withKin(kin(lt, 0.9, 12 * u), function () {
         setF(800, 17 * u, FD); var bw = Math.min(c.measureText(T.button).width + 70 * u, inW), bx = cx - bw / 2
@@ -2438,6 +2465,63 @@
 
   /* ---------- one frame ---------- */
   /** Draws the frame at time t (seconds) on a canvas of any size with the format's aspect ratio. */
+  /** Cover and lower-third for new reels. The opening reuses the topic's own artwork. */
+  function editorialCover(pl, lt) {
+    var L = pl.L, cfg = pl.cfg, I = cfg.intro, pa = cfg.palette, u = pl.u
+    var x = L.pad + 10 * u, y = L.y0 + (L.wide ? (L.y1 - L.y0) * 0.26 : 20 * u)
+    var room = L.y1 - L.y0
+    var titleW = L.wide ? pl.W * 0.47 : pl.W - x - L.pad
+    var w = L.wide ? Math.min(pl.W * 0.47, room) : Math.min(pl.W - 2 * L.pad, room * 0.68)
+    var ax = L.wide ? pl.W - L.pad - w : pl.W - L.pad - w * 0.96
+    var ay = L.wide ? L.y0 + (room - w) / 2 : L.y1 - w
+    var cx = ax + w / 2, cy = ay + w / 2
+    glow(cx, cy, w * 0.8, pa.b, 0.32)
+    c.save()
+    c.globalAlpha *= 0.65
+    circ(cx, cy, w * 0.44); stroke(A(pa.b, 0.3), 1.4 * u)
+    circ(cx, cy, w * 0.49); stroke(A(pa.a, 0.22), u)
+    c.restore()
+    if (cfg.mode === 'explainer') {
+      var scale = w * (0.92 + 0.04 * ease(prog(lt, 0, 3)))
+      sceneBox(pl, 0, lt + 1, 5, cx - scale / 2, cy - scale / 2, scale, 0.98)
+    }
+    var shade = L.wide ? c.createLinearGradient(x, 0, ax + w * 0.35, 0) : c.createLinearGradient(0, y, 0, ay + w * 0.38)
+    shade.addColorStop(0, A(BG, 0.94)); shade.addColorStop(0.7, A(BG, 0.55)); shade.addColorStop(1, A(BG, 0))
+    c.fillStyle = shade; c.fillRect(0, L.y0, pl.W, L.y1 - L.y0)
+    var label = I.tag || 'IN BREVE'
+    var title = fit(toks(I.title), titleW, room * (L.wide ? 0.5 : 0.34), (L.tall ? 61 : 54) * u, 22 * u, 850, FD, 1.04)
+    var sub = I.subtitle || I.description
+    var lead = sub ? fit(toks(sub), titleW, room * 0.15, 17 * u, 11 * u, 650, FD, 1.22) : null
+    c.fillStyle = pa.a; c.fillRect(x, y, 38 * u, 3 * u)
+    setF(750, 11.5 * u, FM); line(label, x + 47 * u, y + 1 * u, titleW - 47 * u, mix(pa.a, '#ffffff', 0.48))
+    withKin(kin(lt + 0.5, 0.08, 12 * u), function () { paint(title, x, y + 16 * u, 'left', '#f8fafc', pa) })
+    if (lead) withKin(kin(lt + 0.5, 0.18, 12 * u), function () { paint(lead, x, y + title.h + 27 * u, 'left', '#cad8e8', pa) })
+    if (cfg.source && !L.wide) {
+      setF(650, 11 * u, FM); line('FONTE · WIKIPEDIA', x, L.y1 - 4 * u, titleW, '#9db1c7')
+    }
+  }
+
+  function editorialBanner(pl, R, bt) {
+    var cfg = pl.cfg, st = chapterAt(pl, bt), ch = cfg.chapters[st.i], u = pl.u, pa = cfg.palette
+    var accent = colOf(pa, ch.accent, pa.a), x = R.x + 17 * u, y = R.y + 14 * u, w = R.w - 34 * u
+    var bg = grad(mix('#101827', accent, 0.14), '#0a101d', R.x, R.y, R.w, R.h)
+    box(R, 12 * u, bg, A('#b2c7df', 0.26), u)
+    c.fillStyle = accent; c.fillRect(x, y, 22 * u, 2 * u)
+    setF(750, 11 * u, FM); line(ch.pill, x + 30 * u, y + u, w - 30 * u, mix(accent, '#ffffff', 0.38))
+    var qa = st.pre ? 0 : st.qd * pl.speed, available = R.h - 46 * u
+    var answer = ch.title || plain(ch.html) || ch.speech
+    var inQuestion = ch.q && st.a < qa
+    var copy = inQuestion ? ch.q : answer
+    var extra = !inQuestion && ch.title && plain(ch.html) && plain(ch.html) !== answer ? rich(ch.html) : []
+    var title = fit(toks(copy), w, available * (extra.length ? 0.55 : 0.96), (pl.L.wide ? 23 : 26) * u, 13 * u, 800, FD, 1.13)
+    var slide = st.pre ? { a: 1, dy: 0 } : kin(st.a, inQuestion ? 0 : qa, 9 * u)
+    withKin(slide, function () {
+      paint(title, x, y + 14 * u, 'left', '#f8fafc', pa)
+      if (extra.length) paint(fit(extra, w, available - title.h - 8 * u, 15 * u, 10 * u, 500, FD, 1.24),
+        x, y + 23 * u + title.h, 'left', '#d2deed', pa)
+    })
+  }
+
   function draw(ctx, pl, t) {
     c = ctx; P = pl.P; BRAND = { name: pl.cfg.brand.name, logo: null }
     t = clampN(+t || 0, 0, pl.total)
@@ -2447,13 +2531,16 @@
       backdrop(pl, t)
       var late = kind === 'provocation' || kind === 'cta', bt = late || kind === 'freeze' ? pl.bodyEnd : t
       var blurK = kind === 'provocation' ? ease(prog(lt, 0, 0.7)) : kind === 'cta' ? 1 : 0
-      if (blurK < 1) {
+      if (blurK < 1 && !(kind === 'intro' && pl.cfg.editorial)) {
         c.save()
         if (kind === 'freeze') { var z = 1 + 0.02 * ease(prog(lt, 0, sd)), V = pl.L.vis; c.translate(V.x + V.w / 2, V.y + V.h / 2); c.scale(z, z); c.translate(-(V.x + V.w / 2), -(V.y + V.h / 2)) }
         try { body(pl, bt, late ? pl.bodyEnd : t) } finally { c.restore() }
       }
       if (blurK > 0) blurred(pl, bt, blurK)
-      if (kind === 'intro') introOverlay(pl, lt + 0.5, sd + 0.5, t) // starts half entered: frame 0 is the cover the apps show in the grid
+      if (kind === 'intro') {
+        if (pl.cfg.editorial) editorialCover(pl, lt)
+        else introOverlay(pl, lt + 0.5, sd + 0.5, t)
+      } // starts half entered: frame 0 is the cover the apps show in the grid
       if (kind === 'freeze') {
         c.fillStyle = A('#ffffff', 0.28 * (1 - ease(prog(lt, 0, 0.35)))); c.fillRect(0, 0, pl.W, pl.H)
         var C = DATA[pl.mode] ? pl.L.chart : pl.L.vis // the verdict stamps the middle of the frozen chart, clear of the KPI cards
@@ -2463,90 +2550,478 @@
       if (kind === 'cta') ctaOverlay(pl, lt, t)
       header(pl, t)
       timeline(pl, t)
-      disclaimer(pl)
+      if (pl.cfg.disclaimer) disclaimer(pl)
     } finally { c.restore() }
   }
 
   /* ---------- zero-token fallback: a reel's script (beats) → explainer config ---------- */
   function isQuestion(s) { return /\?["»”’]?\s*$/.test(String(s || '')) } // only a final "?": "Chi…", "Come…" open plenty of Italian statements
+  function isCallToAction(text) {
+    return /^(?:scarica|prova|iscriviti|segui|seguici|scopri|salva|condividi|commenta|prenota|contattaci|visita|scrivici|acquista|ordina|richiedi|partecipa)\b|\blink in bio\b/i.test(str(text))
+  }
+
   function fromBeats(o) {
     o = obj(o)
     var name = str(obj(o.brand).name, 28) || 'Yourv€$t'
     var bs = arr(o.beats).map(obj).filter(function (b) { return str(b.text) })
     if (!bs.length) bs = [{ text: str(o.title) || 'Il nostro video' }]
-    var hook = bs.length > 2 ? bs[0] : null, last = bs[bs.length - 1]
-    var ctaB = bs.length > 2 && /link|scarica|prova|iscriv|segui|bio|scopri|yourv/i.test(str(last.text)) ? last : null
+    var hook = bs.length > 1 && (!bs[0].role || bs[0].role === 'intro') ? bs[0] : null
+    var last = bs[bs.length - 1]
+    var ctaB = bs.length > 2 && (last.role === 'cta' || isCallToAction(last.text)) ? last : null
     var mid = bs.slice(hook ? 1 : 0, ctaB ? bs.length - 1 : bs.length), prev = null, chapters = []
+    var closing = mid.length > 1 && mid[mid.length - 1].role === 'provocation' ? mid.pop() : null
     for (var i = 0; i < mid.length; i++) {
       // a question beat followed by a statement: the question is the chapter's q, the next beat its answer (scene and figure from the answer)
       var b = mid[i], q = '', text = str(b.text)
       if (isQuestion(text) && mid[i + 1] && !isQuestion(str(mid[i + 1].text))) { q = text; b = mid[++i]; text = str(b.text) }
-      var scene = META[b.scene] && b.scene !== 'domanda' ? b.scene : guess(text, '', prev), big = numberIn(text)
+      var scene = META[b.scene] && b.scene !== 'domanda' ? b.scene : guess(text + ' ' + str(b.visual), str(b.screen), prev), big = numberIn(text)
       prev = scene
-      var ch = { accent: chapters.length % 2 ? 'b' : 'a', pill: COUNTER.explainer + ' ' + (chapters.length + 1), title: str(b.screen, 70), html: esc(text), speech: (q ? q + ' ' : '') + text, scene: scene }
+      var ch = { accent: chapters.length % 2 ? 'b' : 'a', pill: COUNTER.explainer + ' ' + (chapters.length + 1), title: str(b.screen, 70) || shortHeadline(text, 70), html: '', speech: (q ? q + ' ' : '') + text, scene: scene }
       if (q) ch.q = q
       if (big) ch.big = big
       chapters.push(ch)
     }
-    var title = str(o.title, 48)
+    var title = str(o.title, 48) || str(bs[0].screen, 48) || shortHeadline(str(bs[0].text), 48)
     return validate({
-      format: o.format, mode: 'explainer', brand: { name: name }, headerSubtitle: str(o.title, 90),
-      intro: { tag: name.toUpperCase() + ' • SPIEGONE', title: title || (hook ? str(hook.screen, 48) || cut(str(hook.text), 48) : name), subtitle: hook && str(hook.screen) !== title ? str(hook.screen, 44) : '', description: hook ? str(hook.text, 170) : '', speech: hook ? str(hook.text) : '' },
+      format: o.format, palette: o.palette, targetSeconds: 30, editorial: true, mode: 'explainer', brand: { name: name }, headerSubtitle: str(o.title, 90),
+      intro: { tag: 'IN BREVE', title: title, subtitle: hook && str(hook.screen) !== title ? str(hook.screen, 44) : '', description: '', speech: hook ? str(hook.text) : str(bs[0].text).startsWith(title) ? '' : title },
       chapters: chapters,
-      cta: ctaB ? { badge: str(ctaB.screen, 60), speech: str(ctaB.text) } : {},
+      disclaimer: /yourv/i.test(name) ? undefined : false,
+      provocation: { line1: 'In sintesi', line2: esc(chapters[chapters.length - 1].title), speech: closing ? str(closing.text) : 'Tieni a mente questo passaggio.' },
+      cta: ctaB ? { compact: true, badge: 'PROSSIMO PASSO', button: str(ctaB.screen, 28) || 'Scopri di più', speech: str(ctaB.text) }
+        : { compact: true, badge: 'IN BREVE', button: 'Salva il reel', speech: 'Salva il reel per ritrovarlo.' },
     })
+  }
+
+  function briefLines(input, limit) {
+    var brief = String(input || '').trim().slice(0, 12000)
+    var lines = brief.split(/\r?\n+|(?<=[.!?])\s+(?=[A-ZÀ-Ü«])/).map(function (line) {
+      return line.replace(/^(?:[-•]|\d+[.)])\s+/, '').trim()
+    }).filter(Boolean)
+    return lines.length >= 2 && (brief.length >= 100 || brief.includes('\n')) ? lines.slice(0, limit || 8) : []
   }
 
   // Both clients use the same query and map the returned extract to the same four acts.
   function researchURL(topic) {
     var query = str(topic, 180).replace(/^\s*(?:fammi|crea|spiegami|parlami|scrivi)\s+(?:un reel\s+)?(?:su(?:l|lla)?\s+)?/i, '')
+    query = query.replace(/^(?:come funziona(?:no)?|cos[’']è|che cos[’']è|cosa (?:è|sono)|che cosa sono)\s+(?:(?:il|la|lo|i|gli|le|un|una|uno)\s+|l[’'])?/i, '').replace(/[?!]+$/, '').trim()
+    if (String(topic || '').length > 180) throw new Error('Usa un argomento più breve o un brief su più righe.')
     if (!query) throw new Error('Scrivi un argomento da cercare.')
-    return 'https://it.wikipedia.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrlimit=4&prop=extracts%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=4&format=json&formatversion=2&origin=*&gsrsearch=' + encodeURIComponent(query)
+    return 'https://it.wikipedia.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrlimit=6&prop=extracts%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=6&format=json&formatversion=2&origin=*&gsrsearch=' + encodeURIComponent(query)
+  }
+
+  function detailURL(config, kind) {
+    var id = obj(obj(config).source).pageId
+    if (!Number.isSafeInteger(id) || id < 1 || (kind !== 'articolo' && kind !== 'newsletter')) return ''
+    return 'https://it.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exlimit=1&exsentences=10&exsectionformat=plain&format=json&formatversion=2&origin=*&pageids=' + id
+  }
+
+  function normalizedWords(value) {
+    return str(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]+/g) || []
+  }
+
+  function topicWords(value) {
+    var stop = 'fammi crea creare scrivi reel video spiega spiegami parlami fare come cosa della delle degli sulla sullo quale quali differenza differenze confronto vantaggi guida breve italiano sono nella nelle nello con per tra fra una uno dell dal del che piu cos funziona funzionano perche cosi tutto spiegato semplice esempi esempio secondi dettagliato'.split(' ')
+    var words = normalizedWords(value)
+    return Array.from(new Set(words.filter(function (w) { return (w.length >= 3 || w === 'ai' || w === 'ia') && stop.indexOf(w) < 0 })))
+  }
+
+  function shortHeadline(text, limit) {
+    var first = text.replace(/[.!?]+$/, '').split(/[;:] |, (?:che|ma|mentre|dove|perché|in cui) /i)[0]
+    return cut(first, limit)
+  }
+
+  function researchedDraft(kind, title, facts, config, brand, seed) {
+    var call = config.source ? 'Leggi la fonte per approfondire.' : 'Quale aspetto vuoi approfondire?'
+    if (!config.source && facts.length > 2 && isCallToAction(facts[facts.length - 1])) {
+      call = facts[facts.length - 1]
+      facts = facts.slice(0, -1)
+    }
+    var body = facts.slice(0, 3).join('\n\n'), slides, posts
+    var script = [], topics = [title, title + ' in breve', title + ': cosa sapere']
+    // Keep the definition first, vary the angle without shuffling dependent sentences.
+    if (!config.source && kind !== 'reel' && kind !== 'storia' && facts.length > 1 && shortHeadline(facts[0], 70) === title && facts[0].length <= 70) {
+      facts = facts.slice(1)
+      body = facts.slice(0, 3).join('\n\n')
+    }
+    var variant = Math.abs(Math.floor(num(seed, 0))) % topics.length
+    var titles = topics.slice(variant).concat(topics.slice(0, variant))
+    switch (kind) {
+      case 'articolo': {
+        var sections = [facts[0]]
+        for (var i = 1; i < facts.length; i += 2) {
+          var fact = facts[i]
+          var heading = /\b(?:1[5-9]|20)\d{2}\b/.test(fact) ? 'Le tappe principali'
+            : /\d/.test(fact) ? 'I dati in dettaglio'
+            : /\b(?:ad esempio|per esempio|come nel caso)\b/i.test(fact) ? 'Un esempio concreto'
+            : /\b(?:grazie a|permette|consente|serve a)\b/i.test(fact) ? 'Le applicazioni'
+            : ''
+          if (heading && !sections.includes(heading)) sections.push(heading)
+          sections.push(facts.slice(i, i + 2).join(' '))
+        }
+        body = sections.join('\n\n')
+        break
+      }
+      case 'newsletter':
+        body = ['Ciao,', 'Il tema di oggi è «' + title + '».'].concat(facts.slice(0, 4), [call, 'A presto,\nIl team ' + brand]).join('\n\n')
+        call = ''
+        break
+      case 'caption':
+        body = facts[0]
+        if (facts[1] && words(body) < 25 && words(body + ' ' + facts[1]) <= 60) body += ' ' + facts[1]
+        break
+      case 'carosello':
+        slides = [titles[0]].concat(facts.slice(0, 5), [call])
+        call = ''
+        break
+      case 'thread':
+        posts = [titles[0]]
+        facts.slice(0, 5).forEach(function (fact) {
+          if (fact.length <= 240) posts.push(fact)
+          else {
+            while (fact.length > 240) {
+              var split = fact.lastIndexOf(' ', 230)
+              if (split < 80) split = 230
+              posts.push(fact.slice(0, split) + ' …')
+              fact = '… ' + fact.slice(split).trimStart()
+            }
+            posts.push(fact)
+          }
+        })
+        break
+      case 'storia':
+        script = [{ label: 'HOOK', seconds: 4, text: titles[0] }]
+          .concat(facts.slice(0, 3).map(function (text) {
+            return { label: 'VALORE', seconds: Math.max(5, Math.ceil(words(text) / 2.7)), text: text }
+          }), [{ label: 'CTA', seconds: 5, text: 'Quale dettaglio vuoi approfondire? Scrivilo nel box domande.' }])
+        call = ''
+        break
+      case 'reel': {
+        var timeline = plan(config)
+        script = timeline.speech.map(function (line, i, lines) {
+          var end = lines[i + 1] ? lines[i + 1].at : timeline.total
+          return { label: { intro: 'HOOK', chapter: 'VALORE', provocation: 'CHIUSURA', cta: 'CTA' }[line.kind],
+            seconds: (Math.round(end * 10) - Math.round(line.at * 10)) / 10, text: line.text }
+        })
+        call = ''
+        break
+      }
+    }
+    return { titles: titles, body: body, slides: slides, posts: posts, script: script, cta: call, hashtags: [] }
+  }
+
+  function fromBrief(topic, opts) {
+    opts = obj(opts)
+    var lines = briefLines(topic, opts.kind === 'articolo' || opts.kind === 'newsletter' ? 40 : 8)
+    if (!lines.length) {
+      if (String(topic || '').length > 180) throw new Error('Dividi il brief in più righe oppure inserisci un argomento breve.')
+      return null
+    }
+    var title = shortHeadline(lines[0], 70)
+    var config = fromBeats(Object.assign({}, opts, {
+      title: title, beats: lines.slice(0, 8).map(function (text) { return { text: text } })
+    }))
+    var brand = str(obj(opts.brand).name, 28) || 'Studio'
+    var draft = researchedDraft(opts.kind || 'reel', title, lines, config, brand, opts.seed)
+    return { config: config, facts: lines, draft: draft }
   }
 
   function fromResearch(topic, response, opts) {
     if (obj(response).error) throw new Error('Wikipedia non ha completato la ricerca. Riprova tra poco.')
     opts = obj(opts)
-    var words = function (v) { return str(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]+/g) || [] }
-    var ignored = 'fammi crea scrivi reel video spiega spiegami parlami fare come cosa della delle degli sulla sullo quale quali differenza differenze confronto vantaggi guida breve italiano italia'.split(' ')
-    var terms = words(topic).filter(function (w) { return (w.length >= 3 || w === 'ai') && ignored.indexOf(w) < 0 })
-    var pages = arr(obj(obj(response).query).pages).map(obj).sort(function (a, b) { return (a.index || 0) - (b.index || 0) })
-    for (var i = 0; i < pages.length; i++) {
-      var page = pages[i], sourceTitle = str(page.title, 150)
-      if (!Number.isSafeInteger(page.pageid) || !sourceTitle || Object.prototype.hasOwnProperty.call(obj(page.pageprops), 'disambiguation')) continue
-      var titleWords = words(sourceTitle)
-      if (!terms.some(function (w) { return titleWords.indexOf(w) >= 0 })) continue
-      var fullText = typeof page.extract === 'string' ? page.extract.slice(0, 1800) : ''
-      var sentences = fullText.replace(/\s+/g, ' ').match(/[^.!?]*(?:[.!?](?!\s|$)[^.!?]*)*[.!?](?=\s|$)/g) || []
-      var facts = sentences.map(function (x) { return x.trim() }).filter(function (x) { return x.length >= 35 && x.length <= 202 && !/^(?:[.!?]|[a-zà-ù]\s)/.test(x) }).slice(0, 4)
-      if (facts.length < 2) continue
-      var intro = 'Ecco cosa sapere su ' + sourceTitle + '.'
-      var outro = 'La fonte è Wikipedia, voce ' + sourceTitle + '.'
-      var brand = str(obj(opts.brand).name, 28) || 'Studio'
-      var config = validate({
-        format: opts.format, mode: 'explainer', brand: { name: brand }, palette: opts.palette,
-        source: { pageId: page.pageid, title: sourceTitle }, headerSubtitle: 'Fonte: Wikipedia · ' + sourceTitle,
-        intro: { title: sourceTitle, subtitle: 'Dalla ricerca web', speech: intro },
-        chapters: facts.map(function (text) { return { html: esc(text), speech: text } }),
-        provocation: { line1: 'Vuoi approfondire?', line2: 'Consulta la fonte', speech: 'Per approfondire, consulta la fonte.' },
-        cta: { badge: 'FONTE · WIKIPEDIA', speech: outro },
+    var terms = topicWords(topic), pages = arr(obj(obj(response).query).pages).map(obj)
+    var candidates = pages.map(function (p) {
+      var title = str(p.title, 150), titleWords = topicWords(title), extract = str(p.extract, 4500)
+      var hits = terms.filter(function (w) { return titleWords.includes(w) }).length
+      if (!Number.isSafeInteger(p.pageid) || p.pageid < 1 || !hits || Object.prototype.hasOwnProperty.call(obj(p.pageprops), 'disambiguation')) return null
+      var coverage = topicWords(extract + ' ' + title)
+      if (terms.filter(function (w) { return coverage.includes(w) }).length < Math.max(1, Math.ceil(terms.length * 0.5))) return null
+      var prose = String(p.extract || '').slice(0, 4500).split(/\n+/).filter(function (part) {
+        return /[.!?]/.test(part) && !/^\s*(?:=|[*•])/u.test(part)
+      }).join(' ')
+      var sentences = prose.replace(/\s+/g, ' ').match(/[^.!?]*(?:[.!?](?!\s|$)[^.!?]*)*[.!?](?=\s|$)/g) || []
+      var unique = Array.from(new Set(sentences.map(function (x) { return x.trim() }).filter(function (x) {
+        return x.length >= 32 && x.length <= 310 && !/^(?:[.!?]|[a-zà-ù]\s)/.test(x)
+      })))
+      if (unique.length < 2) return null
+      var exact = terms.join(' ') === titleWords.join(' ')
+      var scored = unique.map(function (fact) {
+        var inFact = topicWords(fact)
+        var phrase = (' ' + normalizedWords(fact).join(' ') + ' ').includes(' ' + terms.join(' ') + ' ')
+        return { text: fact, hits: terms.filter(function (w) { return inFact.includes(w) }).length, phrase: phrase }
+      }).sort(function (a, b) { return b.hits - a.hits || Number(b.phrase) - Number(a.phrase) })
+      var titleComplete = hits === terms.length
+      if (!titleComplete && scored[0].hits < Math.ceil(terms.length * 0.67)) return null
+      var facts = (titleComplete ? unique : scored.map(function (f) { return f.text })).slice(0, opts.kind === 'articolo' ? 16 : 8)
+      return { title: title, id: p.pageid, facts: facts, titleComplete: titleComplete,
+        rank: (exact ? 10 : 0) + hits / terms.length * 5 + scored[0].hits / terms.length * 2 + hits / titleWords.length - num(p.index, 1) * 0.05 }
+    }).filter(Boolean).sort(function (a, b) { return b.rank - a.rank })
+    var source = candidates[0]
+    if (!source) throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Prova un argomento più preciso o parti da un copione.')
+    var brand = str(obj(opts.brand).name, 28) || 'Studio'
+    var subject = str(topic, 48) || source.title
+    var title = source.titleComplete ? source.title : subject.charAt(0).toUpperCase() + subject.slice(1)
+    var reelFacts = [], budget = 56
+    var spokenFacts = source.facts.map(function (fact) {
+      // Remove asides that break spoken cadence. Keep the lead clause and its factual qualifiers.
+      return fact.replace(/\s*\((?:pronuncia|in inglese|in italiano|AFI|IPA|lett\.)[^()]{1,100}\)\s*/gi, ' ').replace(/\s+([,.;:])/g, '$1').replace(/\s+/g, ' ').trim()
+    })
+    spokenFacts.forEach(function (fact, i) {
+      var text = fact.replace(/^(?:Inoltre|Infatti),?\s+/i, '')
+      text = text.charAt(0).toUpperCase() + text.slice(1)
+      var count = words(text), terms = topicWords(text)
+      var repeat = reelFacts.some(function (previous) {
+        var old = topicWords(previous)
+        return old.filter(function (w) { return terms.includes(w) }).length >= 0.72 * Math.min(old.length, terms.length)
       })
-      var script = [{ label: 'HOOK', text: intro }].concat(facts.map(function (text) {
-        return { label: 'VALORE', text: text }
-      }), [{ label: 'CTA', text: outro }])
-      script.forEach(function (line) { line.seconds = Math.max(2, Math.ceil(line.text.split(/\s+/).length / 2.6)) })
-      return { config: config, draft: { titles: [sourceTitle], body: facts.join('\n\n'), script: script, cta: outro, hashtags: [] } }
+      if (i === 0 || count <= Math.min(20, budget) && !repeat && reelFacts.length < 3) {
+        reelFacts.push(text)
+        budget -= count
+      }
+    })
+    if (reelFacts.length === 1) {
+      var second = spokenFacts.slice(1).filter(function (fact) { return fact !== reelFacts[0] && words(fact) <= budget + 4 })
+        .sort(function (a, b) { return words(a) - words(b) })[0]
+      if (second) reelFacts.push(second)
     }
-    throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Prova un argomento più preciso o parti da un copione.')
+    var previous
+    var labels = ['Come funziona', 'Il dettaglio', 'Cosa cambia']
+    var question = title.replace(/[.!?]+$/, '') + (opts.seed % 2 ? ': qual è il dettaglio da ricordare?' : ': che cosa sappiamo?')
+    var config = validate({
+      format: opts.format, mode: 'explainer', brand: { name: brand }, palette: opts.palette, targetSeconds: 30, editorial: true,
+      source: { pageId: source.id, title: source.title }, headerSubtitle: title,
+      intro: { title: title, subtitle: 'Spiegato in 30 secondi', tag: 'IN BREVE', speech: question },
+      chapters: reelFacts.map(function (text, i) {
+        var scene = guess(title + ' ' + text, '', previous)
+        previous = scene
+        var headline = shortHeadline(text, 70)
+        return { title: headline,
+          speech: text, scene: scene, pill: labels[i], accent: i % 2 ? 'b' : 'a' }
+      }),
+      provocation: { line1: 'Da ricordare', line2: esc(cut(reelFacts[0].replace(/[.]$/, ''), 96)), speech: 'Questo è il punto da ricordare.' },
+      cta: { compact: true, badge: 'FONTE · WIKIPEDIA', subtitle: source.title, button: 'Salva il reel', speech: 'Salva il reel per ritrovarlo.' },
+      disclaimer: /yourv/i.test(brand) ? undefined : false,
+    })
+    var draft = researchedDraft(opts.kind || 'reel', title, source.facts, config, brand, opts.seed)
+    draft.sourceURL = 'https://it.wikipedia.org/?curid=' + source.id
+    return { config: config, facts: source.facts, draft: draft }
   }
 
-  function validateDirection(input) {
+  function validateDirection(input, evidence) {
     var value = typeof input === 'string' ? JSON.parse(input) : input
     if (!str(obj(obj(value).intro).title) || !arr(obj(value).chapters).some(function (chapter) {
       var c = obj(chapter)
       return str(c.speech) || str(c.html) || str(c.text)
     })) throw new Error('La regia è incompleta: servono un titolo e almeno una scena con contenuto.')
-    return validate(value)
+    var verified = evidence ? validate(evidence) : {}, intro = obj(value.intro), cta = obj(value.cta)
+    return validate(Object.assign({}, value, {
+      source: verified.source,
+      editorial: true,
+      targetSeconds: verified.targetSeconds || 30,
+      intro: Object.assign({}, intro, { speech: str(intro.speech) || str(intro.description) || str(intro.title) }),
+      cta: Object.assign({}, cta, { compact: cta.compact === true || arr(cta.features).length < 4 })
+    }))
+  }
+
+  /** The page ships with one clock. Recorded audio drives frames; local TTS can hold a scene until its line ends. */
+  function mountStandalone(config, options) {
+    var p = plan(config, options)
+    var canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d')
+    var audio = document.getElementById('voice-track'), embedded = audio.hasAttribute('src') || !!audio.querySelector('source')
+    var play = document.getElementById('play'), mute = document.getElementById('mute'), cc = document.getElementById('cc')
+    var seek = document.getElementById('seek'), caption = document.getElementById('caption')
+    var status = document.getElementById('status'), clock = document.getElementById('clock')
+    var synth = window.speechSynthesis, audioRate = options.audioRate || 1
+    var at = 0, last = 0, frame = 0, running = false, voiced = !options.silent, captions = false
+    var utterance, cue, speechTime = 0, audioEnded = false, starting = false, serial = 0
+
+    function localVoice() {
+      if (!synth || typeof SpeechSynthesisUtterance !== 'function') return null
+      var voices = synth.getVoices().filter(function (v) { return v.localService && /^it(?:[-_]|$)/i.test(v.lang) })
+      return voices.sort(function (a, b) {
+        function score(v) { return (/premium|neural|natural|enhanced|migliorat/i.test(v.name + ' ' + v.voiceURI) ? 4 : 0) + (v.default ? 1 : 0) }
+        return score(b) - score(a)
+      })[0] || null
+    }
+    function stopSpeech() {
+      if (utterance) { utterance.onend = utterance.onerror = null; synth.cancel(); if (synth.paused) synth.resume(); utterance = null }
+      cue = null
+    }
+    function speechAt(time) { return p.speech.find(function (line) { return line.at <= time && time < line.end }) }
+    function speak(line, voice) {
+      if (cue === line) return
+      stopSpeech()
+      cue = line
+      speechTime = 0
+      var reading = new SpeechSynthesisUtterance(line.text)
+      reading.lang = voice.lang
+      reading.voice = voice
+      reading.rate = p.speed * 0.96
+      reading.onend = function () { if (utterance === reading) utterance = null }
+      reading.onerror = function () {
+        if (utterance !== reading) return
+        utterance = null
+        status.textContent = 'Voce locale interrotta. Il reel continua con i sottotitoli.'
+        if (!captions) { captions = true; cc.setAttribute('aria-pressed', 'true') }
+      }
+      utterance = reading
+      synth.speak(reading)
+    }
+    function stamp(t) {
+      var seconds = Math.floor(t)
+      return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+    }
+    function drawFrame() {
+      draw(ctx, p, at)
+      seek.value = at
+      seek.setAttribute('aria-valuetext', stamp(at) + ' di ' + stamp(p.total))
+      clock.textContent = stamp(at) + ' / ' + stamp(p.total)
+      var current = captions && speechAt(at), text = current ? current.text : ''
+      if (caption.textContent !== text) caption.textContent = text
+      caption.hidden = !text
+    }
+    function buttons() {
+      play.textContent = running || starting ? 'Pausa' : at >= p.total ? 'Riguarda' : voiced ? 'Riproduci con voce' : 'Riproduci'
+      mute.setAttribute('aria-pressed', String(!voiced))
+    }
+    function pause() {
+      serial++
+      running = starting = false
+      cancelAnimationFrame(frame)
+      if (embedded) audio.pause()
+      if (utterance) synth.pause()
+      buttons()
+    }
+    function move(time) {
+      at = clampN(time, 0, p.total)
+      stopSpeech()
+      if (embedded && Number.isFinite(audio.duration)) {
+        audio.currentTime = Math.min(audio.duration, at * audioRate)
+        audioEnded = audio.currentTime >= audio.duration
+      }
+      var line = !embedded && voiced && localVoice() && speechAt(at)
+      if (line) at = line.at
+      if (embedded && running && !audioEnded && audio.paused) void start()
+      buttons()
+      drawFrame()
+    }
+    function tick(now) {
+      if (!running) return
+      var dt = Math.min(0.12, (now - last) / 1000)
+      last = now
+      if (embedded && !audioEnded) {
+        at = audio.currentTime / audioRate
+      } else {
+        var voice = !embedded && voiced ? localVoice() : null
+        var line = voice && speechAt(at)
+        if (line) speak(line, voice)
+        var next = at + dt
+        if (line && utterance) {
+          speechTime += dt
+          if (speechTime < Math.max(12, (line.end - line.at) * 3)) {
+            next = Math.min(next, Math.max(at, line.end - 0.04))
+          } else {
+            stopSpeech()
+            next = Math.max(next, line.end)
+            status.textContent = 'Voce locale interrotta. Il reel continua.'
+          }
+        }
+        at = next
+      }
+      if (at >= p.total - 0.001) {
+        at = p.total
+        pause()
+        stopSpeech()
+      } else {
+        frame = requestAnimationFrame(tick)
+      }
+      drawFrame()
+    }
+    async function start() {
+      if (at >= p.total) move(0)
+      var ticket = ++serial
+      starting = true
+      buttons()
+      if (embedded && !audioEnded) {
+        audio.preservesPitch = true
+        audio.playbackRate = audioRate
+        audio.muted = !voiced
+        try { await audio.play() } catch (error) {
+          if (ticket !== serial) return
+          pause()
+          status.textContent = 'Audio non avviato. Tocca Riproduci per riprovare.'
+          return
+        }
+      } else if (!embedded && voiced) {
+        var voice = localVoice(), line = speechAt(at)
+        if (voice && utterance) synth.resume()
+        else if (voice && line) speak(line, voice)
+        else if (!voice) {
+          status.textContent = 'Voce italiana locale non disponibile. I sottotitoli sono attivi.'
+          captions = true
+          cc.setAttribute('aria-pressed', 'true')
+        }
+      }
+      if (ticket !== serial) return
+      starting = false
+      running = true
+      last = performance.now()
+      buttons()
+      frame = requestAnimationFrame(tick)
+    }
+    audio.addEventListener('ended', function () { at = Math.min(p.total, audio.currentTime / audioRate); audioEnded = true })
+    function audioFailed() {
+      embedded = false
+      status.textContent = 'Traccia non leggibile. Puoi usare la voce italiana del dispositivo.'
+      buttons()
+    }
+    audio.addEventListener('error', audioFailed)
+    var trackSource = audio.querySelector('source')
+    if (trackSource) trackSource.addEventListener('error', audioFailed)
+    play.onclick = function () { if (running || starting) pause(); else void start() }
+    document.getElementById('restart').onclick = function () { pause(); move(0); void start() }
+    mute.onclick = function () {
+      voiced = !voiced
+      if (embedded) audio.muted = !voiced
+      else stopSpeech()
+      buttons()
+    }
+    cc.onclick = function () { captions = !captions; cc.setAttribute('aria-pressed', String(captions)); drawFrame() }
+    seek.max = p.total
+    seek.oninput = function () { move(Number(seek.value)) }
+    seek.onchange = function () { seek.value = at }
+    window.addEventListener('pagehide', function () { pause(); stopSpeech() })
+    buttons()
+    drawFrame()
+  }
+
+  function standaloneHtml(engine, cfg, title, speed, format, settings) {
+    cfg = validate(cfg)
+    var o = obj(settings), options = { speed: speed, durations: o.durations, audioRate: o.audioRate, silent: o.silent === true }
+    var p = plan(Object.assign({}, cfg, { format: format || cfg.format }), options)
+    function json(v) { return JSON.stringify(v).replace(/</g, '\\u003c') }
+    function attr(v) { return String(v).replace(/[&<>"]/g, function (x) { return '&#' + x.charCodeAt(0) + ';' }) }
+    var source = p.cfg.source, t = attr(title || p.cfg.intro.title || 'Reel')
+    var attribution = source ? '<a href="https://it.wikipedia.org/?curid=' + source.pageId + '">Fonte · ' + attr(source.title) + '</a>' : ''
+    var disclosure = o.aiVoice ? '<p class="disclosure">Voce generata con l’IA.</p>' : ''
+    var voice = /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(o.audio || '') ? ' src="' + o.audio + '"' : ''
+    return `<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#090e17;color:#eef3fa;font:500 14px system-ui,sans-serif}
+main{width:min(100%,48rem);display:grid;justify-items:center;gap:12px;padding:12px}.stage{position:relative;width:min(100%,max(13rem,calc((100svh - 10rem) * ${p.W / p.H})));overflow:hidden;border-radius:16px;background:#050811}
+canvas{display:block;width:100%;height:auto}.caption{position:absolute;inset:auto 7% 3%;margin:0 auto;width:fit-content;max-width:86%;padding:.45em .7em;border-radius:.5em;background:#070c16ee;color:white;text-align:center;font-size:clamp(.85rem,2.4vw,1.35rem);line-height:1.35;pointer-events:none}
+.controls{width:min(100%,36rem);display:grid;gap:9px}.seek,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.seek input{flex:1;min-width:7rem;accent-color:#5eead4}.seek output{font-variant-numeric:tabular-nums;color:#c5d3e2}
+button{min-height:44px;background:#192638;color:#eef3fa;font:inherit;border:1px solid #415470;border-radius:9px;padding:6px 12px;cursor:pointer}#play{background:#d6fff5;color:#09241e;border-color:transparent;font-weight:700}
+button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;overflow-wrap:anywhere}#status{margin:0;color:#d4e0ee}#status:empty{display:none}.disclosure{margin:0;color:#c5d3e2}:focus-visible{outline:2px solid #5eead4;outline-offset:3px}
+</style>
+<body><main><div class="stage"><canvas width="${p.W}" height="${p.H}" role="img" aria-label="${t}"></canvas><p class="caption" id="caption" hidden></p></div>
+<div class="controls"><div class="seek"><input id="seek" type="range" min="0" step="0.05" value="0" aria-label="Posizione nel reel"><output id="clock"></output></div>
+<div class="buttons"><button id="play" type="button">Riproduci</button><button id="restart" type="button">Ricomincia</button><button id="mute" type="button" aria-pressed="false">Silenzia</button><button id="cc" type="button" aria-pressed="false">Sottotitoli</button></div>
+<p id="status" role="status"></p>${attribution}${disclosure}</div>
+<audio id="voice-track" preload="auto"${voice}><!--reel-voice--></audio>
+</main><script>${engine.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\x21--')}</script>
+<script>VideoEngine.mountStandalone(${json(p.cfg)},${json(options)})</script></body></html>`
   }
 
   /* ---------- zero-AI generator: a topic → VIDEO_CONFIG + post draft (built-in knowledge base, real maths, no network) ---------- */
@@ -3418,7 +3893,7 @@
   var api = {
     version: 2, formats: FORMATS, modes: MODES, modeNames: MODE_NAME,
     scenes: IDS.map(function (id) { return { id: id, name: META[id][0] } }),
-    validate: validate, plan: plan, draw: draw, locate: locate, fromBeats: fromBeats, fromTopic: fromTopic, researchURL: researchURL, fromResearch: fromResearch, validateDirection: validateDirection, guess: guess, numberIn: numberIn, plain: plain,
+    validate: validate, plan: plan, draw: draw, locate: locate, fromBeats: fromBeats, fromTopic: fromTopic, briefLines: briefLines, researchURL: researchURL, detailURL: detailURL, fromResearch: fromResearch, fromBrief: fromBrief, standaloneHtml: standaloneHtml, mountStandalone: mountStandalone, validateDirection: validateDirection, guess: guess, numberIn: numberIn, plain: plain,
     samples: SAMPLES, selfCheck: selfCheck, catalog: catalog,
     icons: Object.keys(ICONS), layouts: Object.keys(LAYOUTS).map(function (id) { return { id: id, name: LAYOUTS[id][0] } }),
     domains: Object.keys(DOMAINS).map(function (id) { return { id: id, name: DOMAINS[id][0] } }),

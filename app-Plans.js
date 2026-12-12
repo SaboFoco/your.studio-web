@@ -1,4 +1,4 @@
-import{c as k,u as N,r as n,j as e,P as f,aa as P}from"./app.js";import{U as S}from"./app-user-plus.js";/**
+import{c as k,u as N,r as n,j as e,P as f,af as P}from"./app.js";import{U as S}from"./app-user-plus.js";/**
  * @license lucide-react v0.468.0 - ISC
  *
  * This source code is licensed under the ISC license.
