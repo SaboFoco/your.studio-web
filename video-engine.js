@@ -72,19 +72,29 @@
 
   /** Amount or percentage written in the line ("€ 10.000", "3%"), '' when there is none: scenes never invent figures. */
   function numberIn(text) {
-    var pats = [/€\s?\d[\d.,]*/i, /\d[\d.,]*\s?(euro|€)/i, /\d+([.,]\d+)?\s?%/]
+    var source = String(text || '')
+    var pats = [/€\s*([+\-−]?)\s*(\d[\d.,]*)/i, /(\d[\d.,]*)\s?(?:euro|€)/i, /(\d+(?:[.,]\d+)?)\s?%/]
     for (var i = 0; i < pats.length; i++) {
-      var m = String(text || '').match(pats[i])
+      var m = source.match(pats[i])
       if (!m) continue
-      var v = m[0].replace(/euro/i, '').replace('€', '').trim().replace(/[.,]+$/, '')
-      return i === 2 ? v.replace(/\s/g, '') : '€ ' + v
+      var before = source.slice(0, m.index), mark = /([+\-−])\s*$/.exec(before)
+      // Keep unary signs; the hyphen in a range (8-10%) is not a negative sign.
+      var sign = i === 0 ? m[1] : ''
+      if (!sign && mark) {
+        var left = before.slice(0, mark.index)
+        var range = mark[1] === '-' && (/\d$/.test(left) || (/\d\s+$/.test(left) && /\s$/.test(mark[0])))
+        if (!range) sign = mark[1]
+      }
+      var value = (sign === '-' ? '−' : sign) + (i === 0 ? m[2] : m[1]).replace(/[.,]+$/, '')
+      return i === 2 ? value + '%' : '€ ' + value
     }
     return ''
   }
   function amount(s) {
-    var d = String(s || '').replace(/[^\d.,]/g, '')
+    var raw = String(s || ''), d = raw.replace(/[^\d.,]/g, '')
     if (!d) return null
     var v = parseFloat(d.replace(/\./g, '').replace(',', '.')) // Italian: dots group thousands
+    if (/^(?:€\s*)?[-−]\s*(?:€\s*)?\d/.test(raw.trim())) v = -v
     return isFinite(v) ? v : null
   }
   function euro(v) { return '€ ' + Math.round(v).toLocaleString('it-IT') }
@@ -342,7 +352,8 @@
       rr(-30, -40, 60, 80, 12); fill(P.red); label('−', 44, '#fff', 0, 0)
       c.restore()
     }
-    label(sh.number ? '−' + sh.number : '−€', 120, P.red, 450, 660)
+    var costLabel = sh.number ? (/^[+−-]|^€\s*[+−-]/.test(sh.number) ? sh.number : '−' + sh.number) : '−€'
+    label(costLabel, 120, P.red, 450, 660)
     label(sh.number ? 'di costi' : 'di soldi in meno', 40, 'rgba(255,255,255,.7)', 450, 760, 860, 700)
   }
   S.tasse = function (t, dur, sh) {
@@ -736,7 +747,7 @@
     telescopio: ['telescop', 'osservatorio', 'osservatori astronomici'],
     occhio: [' vede', 'guarda', 'trasparen', 'visibil', 'osserv'],
     carrello: ['spesa', 'acquist', 'negozio', 'supermercat', 'compri'],
-    auto: [' auto ', 'macchina', ' guida', 'viaggi', 'benzina'],
+    auto: [' auto ', 'macchina', ' guida', 'benzina'],
     cuore: ['salute', 'cuore', 'amore', 'benessere'],
     libro: ['studi', 'scuola', 'impar', 'libro', 'lezion', ' corso'],
     euro: ['€', 'euro', 'soldi', 'costo', 'costi', 'prezzo', 'abbonament', 'pagare', 'gratis', 'gratuit'],
@@ -861,7 +872,11 @@
   }
   /** A video is "about money" when enough of its chapters talk money: only then the money scenes (coins, ETF, charts) fit. */
   var MONEY_KW = ['etf', 'dividend', ' azion', 'obbligazion', 'borsa', 'invest', 'rendiment', 'risparm', 'interesse composto', 'interessi', 'tasse', 'fisco', 'fiscal', 'inflazion', 'mutuo', 'pension', 'portafoglio', 'cedol', 'plusvalen', 'minusvalen', 'commission', 'bitcoin', 'cripto', 'patrimoni', ' btp', ' fondi ', ' fondo ', 'tassi', 'conto deposito', 'stipendi', 'capitale']
-  function moneyTalk(s) { s = ' ' + String(s || '').toLowerCase() + ' '; return MONEY_KW.some(function (k) { return s.indexOf(k) >= 0 }) }
+  function moneyTalk(s) {
+    // “La capitale” is a city, “il capitale” can be an investment.
+    s = ' ' + String(s || '').toLowerCase().replace(/\b(?:(?:la|una|ex)\s+capitale|patrimonio\s+(?:mondiale|culturale|dell['’]umanità))\b/g, ' ') + ' '
+    return MONEY_KW.some(function (k) { return s.indexOf(k) >= 0 })
+  }
   var NEUTRAL = { domanda: 1, checklist: 1, errore: 1, obiettivo: 1, tempo: 1, protezione: 1, cta: 1, icone: 1 }
 
   /* ---------- layouts: how a chapter's icons move. Layout × domain = one named scene of the catalogue ----------
@@ -1700,7 +1715,7 @@
     if (!plain(l1) && !plain(l2)) { l1 = 'Adesso lo sai.'; l2 = 'La differenza la fa <span class="hl-gold">quello che fai oggi</span>.' }
     out.provocation = { line1: l1, line2: l2, speech: spoken(p0.speech, 340) || spoken(plain(l1) + ' ' + plain(l2), 340) }
 
-    var t0 = obj(c0.cta), defs = /yourv/i.test(name) ? FEATURES_YV : FEATURES_GEN
+    var t0 = obj(c0.cta), defs = /yourv[e€][s$]t/i.test(name) ? FEATURES_YV : FEATURES_GEN
     var feats = arr(t0.features).map(obj).map(function (f) { return { title: str(f.title, 34), desc: str(f.desc, 72) } }).filter(function (f) { return f.title }).slice(0, 4)
     if (!t0.compact) while (feats.length < 4) feats.push(defs[feats.length])
     out.cta = {
@@ -1712,7 +1727,8 @@
     out.timing = { bodyEndP: clampN(num(tm.bodyEndP, num(tm.chartEndP, 0.72)), 0.3, 0.95), freezeEndP: clampN(num(tm.freezeEndP, 0.76), 0.3, 0.97), provEndP: clampN(num(tm.provEndP, 0.87), 0.3, 0.99) }
     if (tot > 0) out.timing.totalDurationSec = clampN(tot, 10, 180)
     if (isFinite(num(c0.speed, NaN))) out.speed = clampN(num(c0.speed, 1), 1, 2) // default playback speed for plan()
-    out.disclaimer = c0.disclaimer === false ? false : str(c0.disclaimer, 120) || DISCLAIMER
+    // the finance disclaimer is Yourv€$t's default only: a bakery's video without one stays without one
+    out.disclaimer = c0.disclaimer === false ? false : str(c0.disclaimer, 120) || (/yourv[e€][s$]t/i.test(name) ? DISCLAIMER : false)
     return out
   }
 
@@ -2586,7 +2602,7 @@
       format: o.format, palette: o.palette, targetSeconds: 30, editorial: true, mode: 'explainer', brand: { name: name }, headerSubtitle: str(o.title, 90),
       intro: { tag: 'IN BREVE', title: title, subtitle: hook && str(hook.screen) !== title ? str(hook.screen, 44) : '', description: '', speech: hook ? str(hook.text) : str(bs[0].text).startsWith(title) ? '' : title },
       chapters: chapters,
-      disclaimer: /yourv/i.test(name) ? undefined : false,
+      disclaimer: /yourv[e€][s$]t/i.test(name) ? undefined : false,
       provocation: { line1: 'In sintesi', line2: esc(chapters[chapters.length - 1].title), speech: closing ? str(closing.text) : 'Tieni a mente questo passaggio.' },
       cta: ctaB ? { compact: true, badge: 'PROSSIMO PASSO', button: str(ctaB.screen, 28) || 'Scopri di più', speech: str(ctaB.text) }
         : { compact: true, badge: 'IN BREVE', button: 'Salva il reel', speech: 'Salva il reel per ritrovarlo.' },
@@ -2739,6 +2755,9 @@
       var prose = String(p.extract || '').slice(0, 4500).split(/\n+/).filter(function (part) {
         return /[.!?]/.test(part) && !/^\s*(?:=|[*•])/u.test(part)
       }).join(' ')
+      // Wikipedia pronunciation and transliteration notes contain sentence breaks (e.g. "lett.").
+      // Strip only these notes before splitting, keeping contextual facts such as dates.
+      prose = prose.replace(/\s*\((?:AFI\b|IPA\b|pronuncia\b|lett\.|traslitterazione\b)[^()]{0,300}\)/gi, '')
       var sentences = prose.replace(/\s+/g, ' ').match(/[^.!?]*(?:[.!?](?!\s|$)[^.!?]*)*[.!?](?=\s|$)/g) || []
       var unique = Array.from(new Set(sentences.map(function (x) { return x.trim() }).filter(function (x) {
         return x.length >= 32 && x.length <= 310 && !/^(?:[.!?]|[a-zà-ù]\s)/.test(x)
@@ -2800,7 +2819,7 @@
       }),
       provocation: { line1: 'Da ricordare', line2: esc(cut(reelFacts[0].replace(/[.]$/, ''), 96)), speech: 'Questo è il punto da ricordare.' },
       cta: { compact: true, badge: 'FONTE · WIKIPEDIA', subtitle: source.title, button: 'Salva il reel', speech: 'Salva il reel per ritrovarlo.' },
-      disclaimer: /yourv/i.test(brand) ? undefined : false,
+      disclaimer: /yourv[e€][s$]t/i.test(brand) ? undefined : false,
     })
     var draft = researchedDraft(opts.kind || 'reel', title, source.facts, config, brand, opts.seed)
     draft.sourceURL = 'https://it.wikipedia.org/?curid=' + source.id
@@ -3541,7 +3560,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
   /** A topic the user typed → {config (VIDEO_CONFIG, already validated), draft (post text and ~30 s script)}. Deterministic: same input, same output; another seed, another version. */
   function fromTopic(topic, opts) {
     opts = obj(opts)
-    var b0 = obj(opts.brand), name = str(b0.name, 28) || 'Yourv€$t', yv = /yourv/i.test(name), say = yv ? 'Yourvest' : name.replace(/[€$#*_]/g, '')
+    var b0 = obj(opts.brand), name = str(b0.name, 28) || 'Yourv€$t', yv = /yourv[e€][s$]t/i.test(name), say = yv ? 'Yourvest' : name.replace(/[€$#*_]/g, '')
     var seed = Math.abs(Math.floor(num(opts.seed, 0))) || 0, kind = String(opts.kind || 'reel').toLowerCase()
     var pick = function (a, slot) { return a[(seed + (slot || 0)) % a.length] }
     var raw0 = str(topic, 140) || 'Investire con metodo', low = ' ' + norm(raw0) + ' ', f = figures(raw0)
@@ -3756,7 +3775,8 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       ok(SAMPLES[m], 'sample ' + m)
       var cfg = validate(SAMPLES[m])
       ok(cfg.mode === m, m + ' keeps its mode, got ' + cfg.mode)
-      ok(cfg.chapters.length >= 1 && cfg.cta.features.length === 4 && cfg.disclaimer, m + ' complete')
+      ok(cfg.chapters.length >= 1 && cfg.cta.features.length === 4, m + ' complete')
+      ok(cfg.disclaimer === (SAMPLES[m].disclaimer || (/yourv[e€][s$]t/i.test(cfg.brand.name) ? DISCLAIMER : false)), m + ' brand disclaimer')
       ok(JSON.stringify(validate(cfg)) === JSON.stringify(cfg), m + ' validate is idempotent')
       ;['9:16', '16:9', '1:1'].forEach(function (f) {
         var p = plan(Object.assign({}, cfg, { format: f }))
@@ -3887,6 +3907,10 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     })
     ok(JSON.stringify(fromTopic('ETF', { seed: 2.7 })) === JSON.stringify(fromTopic('ETF', { seed: 2 })) && fromTopic('').config.chapters.length >= 2 && fromTopic(null, { seed: -3 }).draft.titles.length === 3, 'seed integer, empty topic')
     ok(/Yourv/.test(fromTopic('come fare il pane in casa').config.cta.features[0].title + fromTopic('come fare il pane in casa').config.cta.subtitle) || fromTopic('come fare il pane in casa').config.cta.features[0].title === FEATURES_YV[0].title, 'Yourv€$t CTA by default')
+    var signedBeat = fromBeats({ beats: [{ text: 'Il portafoglio ETF scende a -250 euro.' }] })
+    ok(numberIn('Nel 2026 -2,5%') === '−2,5%' && numberIn('8-10%') === '10%' &&
+      signedBeat.chapters[0].big === '€ −250' && amount(signedBeat.chapters[0].big) === -250,
+      'I valori del reel conservano il segno originale, anche nel contatore animato')
     return true
   }
 
