@@ -47,14 +47,14 @@
       [has(['tass', 'scadenz', 'fisco', 'fiscal', 'impost', 'dichiarazione', '26%']), 'tasse'],
       [has(['interesse composto', 'compost', 'palla di neve', 'altri interessi', 'interessi sugli']), 'interesse'],
       [has(['diversific', 'paniere', 'allocazion', 'settori']), 'diversificazione'],
-      [has(['errore', 'errori', 'sbagli', 'attenzione', 'evita']), 'errore'],
+      [has(['errore', 'errori', 'sbagli', 'fai attenzione', 'attenzione:', 'attenzione!', ' evita', 'da evitare']), 'errore'],
       [has(['proteg', 'scudo', 'al sicuro', 'rischio']), 'protezione'],
-      [has(['obiettiv', 'traguard', 'pension', 'meta ']), 'obiettivo'],
+      [has(['obiettiv', 'traguard', 'pension', ' meta ']), 'obiettivo'],
       [has(['crollo', 'crolla', 'scende', 'ribass', 'calo', 'perdit']), 'calo'],
       [has(['cresc', 'sale ', 'salire', 'rendiment', 'guadagn']), 'crescita'],
       [has([' anni', ' anno', 'l’anno', "l'anno", 'tempo', 'lungo periodo', 'pazienza']), 'tempo'],
       [has([' app', 'portafoglio', 'yourvest', 'telefono']), 'app'],
-      [has(['passi', 'regole', 'prima di', 'controlla']), 'checklist'],
+      [has([' passi', 'regole', 'prima di', 'controlla']) && !has(['passion']), 'checklist'],
       [l.indexOf('hook') >= 0, 'domanda'], // a "?" only as the opening hook: every other line shows its answer
       [has(['€', 'euro', '%']), 'interesse'],
       [true, 'crescita'], [true, 'app'], [true, 'checklist'],
@@ -89,6 +89,11 @@
       return i === 2 ? value + '%' : '€ ' + value
     }
     return ''
+  }
+  /** A counted quantity written in figures ("24 ore", "6 persone"), '' when there is none. */
+  function quantityIn(text) {
+    var m = String(text || '').match(/(?:^|[\s(])(\d[\d.,]*\s(?:ore|minuti|secondi|giorni|settimane|mesi|anni|persone|posti|km|chilometri|metri|kg|chili|grammi|litri|gradi|passi|volte|clienti|ingredienti|lezioni))(?![a-zà-ù])/i)
+    return m && m[1].length <= 14 ? m[1] : ''
   }
   function amount(s) {
     var raw = String(s || ''), d = raw.replace(/[^\d.,]/g, '')
@@ -352,8 +357,7 @@
       rr(-30, -40, 60, 80, 12); fill(P.red); label('−', 44, '#fff', 0, 0)
       c.restore()
     }
-    var costLabel = sh.number ? (/^[+−-]|^€\s*[+−-]/.test(sh.number) ? sh.number : '−' + sh.number) : '−€'
-    label(costLabel, 120, P.red, 450, 660)
+    label('−€', 120, P.red, 450, 660)
     label(sh.number ? 'di costi' : 'di soldi in meno', 40, 'rgba(255,255,255,.7)', 450, 760, 860, 700)
   }
   S.tasse = function (t, dur, sh) {
@@ -381,7 +385,7 @@
       var s = lerp(2.4, 1, easeIn(st))
       c.save(); c.globalAlpha *= st; c.translate(450, 430); c.rotate(-14 * PI / 180); c.scale(s, s)
       rr(-230, -62, 460, 124, 20); fill('rgba(255,255,255,.85)'); stroke(P.red, 12)
-      label('SCADENZA', 72, P.red, 0, 0, 420)
+      label(sh.due === false ? 'FISCO' : 'SCADENZA', 72, P.red, 0, 0, 420)
       c.restore()
     }
   }
@@ -653,6 +657,14 @@
     posate: function () { rr(-58, -20, 16, 120, 8); fill(WH); for (var i = 0; i < 4; i++) { rr(-76 + i * 13, -102, 8, 60, 4); fill(WH) } rr(-76, -50, 47, 20, 8); fill(WH); c.beginPath(); c.moveTo(42, 100); c.lineTo(42, -102); c.quadraticCurveTo(84, -60, 74, 10); c.lineTo(58, 10); c.lineTo(58, 100); c.closePath(); fill(WH) },
     mela: function () { c.beginPath(); c.moveTo(0, -52); c.bezierCurveTo(-92, -92, -112, 42, -30, 92); c.quadraticCurveTo(0, 102, 30, 92); c.bezierCurveTo(112, 42, 92, -92, 0, -52); fill(P.red); sk(6); path([[0, -52], [-6, -90]]); sk(7); c.save(); c.translate(22, -78); c.rotate(-0.6); ell(0, 0, 28, 12); fill(P.green); c.restore() },
     tazza: function (k, t) { c.beginPath(); c.arc(50, 14, 26, -PI / 2, PI / 2); stroke(WH, 12); rr(-72, -40, 112, 112, [10, 10, 40, 40]); fill(A(k, 0.75)); sk(); for (var i = 0; i < 3; i++) { var p = []; for (var j = 0; j < 5; j++) p.push([-44 + i * 28 + sin(t * 3 + j + i) * 6, -54 - j * 12]); path(p); stroke(A(WH, 0.55), 6, 'round') } },
+    chicco: function (k, t) { c.save(); c.rotate(0.6 + sin(t * 2) * 0.08); ell(0, 0, 62, 92); fill('#8A5A3C'); sk(7); c.beginPath(); c.moveTo(6, -86); c.bezierCurveTo(-44, -30, 44, 30, -6, 86); stroke(P.deep, 12, 'round'); c.restore() },
+    torta: function (k, t) { path([[0, -72], [0, -44]]); stroke(WH, 9, 'round'); ell(0, -88 + sin(t * 7) * 2, 9, 15); fill(P.gold); rr(-84, -10, 168, 92, 14); fill(k); rr(-84, -44, 168, 50, 24); fill(WH); [-56, -8, 40].forEach(function (x, i) { rr(x, -10, 18, 32 + i % 2 * 16, 9); fill(WH) }); rr(-102, 82, 204, 14, 7); fill(A(WH, 0.5)) },
+    pane: function () { c.save(); c.rotate(-0.35); ell(0, 0, 104, 46); fill('#D9A05B'); sk(6); [-50, 0, 50].forEach(function (x) { path([[x - 14, -24], [x + 14, 20]]); stroke(WH, 9, 'round') }); c.restore() },
+    calice: function (k, t) { c.beginPath(); c.moveTo(-52, -96); c.bezierCurveTo(-60, 20, 60, 20, 52, -96); c.closePath(); fill(A(WH, 0.14)); sk(7); c.beginPath(); c.moveTo(-49, -44 + sin(t * 3) * 4); c.bezierCurveTo(-44, 12, 44, 12, 49, -44 - sin(t * 3) * 4); c.closePath(); fill(P.red); path([[0, -6], [0, 86]]); sk(9); path([[-42, 90], [42, 90]]); sk(11) },
+    forbici: function (k, t) { var a = 0.32 + 0.14 * sin(t * 5); [-1, 1].forEach(function (d) { c.save(); c.rotate(d * a); path([[-9, 14], [0, -104], [9, 14]], true); fill(WH); path([[0, 10], [0, 36]]); stroke(k, 12, 'round'); circ(d * 6, 62, 26); stroke(k, 13); c.restore() }); circ(0, 8, 8); fill(P.deep) },
+    fiore: function (k, t) { path([[0, 0], [6, 102]]); stroke(P.green, 11, 'round'); ell(34, 62, 28, 12); fill(P.green); c.save(); c.translate(0, -28); c.rotate(sin(t * 1.4) * 0.12); for (var i = 0; i < 6; i++) { c.save(); c.rotate(i * PI / 3); ell(0, -42, 22, 32); fill(k); c.restore() } circ(0, 0, 22); fill(P.gold); c.restore() },
+    attrezzi: function (k, t) { c.save(); c.rotate(0.75 + sin(t * 3) * 0.1); rr(-15, -44, 30, 146, 14); fill(k); circ(0, -64, 42); fill(k); rr(-15, -114, 30, 52, 4); fill(P.deep); circ(0, 80, 8); fill(P.deep); c.restore() },
+    dente: function () { c.beginPath(); c.moveTo(0, -66); c.bezierCurveTo(60, -112, 104, -58, 74, 14); c.bezierCurveTo(62, 50, 58, 100, 38, 100); c.bezierCurveTo(18, 100, 22, 34, 0, 34); c.bezierCurveTo(-22, 34, -18, 100, -38, 100); c.bezierCurveTo(-58, 100, -62, 50, -74, 14); c.bezierCurveTo(-104, -58, -60, -112, 0, -66); fill(WH); c.beginPath(); c.arc(-34, -42, 20, PI, PI * 1.5); stroke(P.blue, 7, 'round') },
     pizza: function () { path([[0, 96], [-82, -70], [82, -70]], true); fill(P.gold); sk(6); c.beginPath(); c.moveTo(-88, -70); c.quadraticCurveTo(0, -108, 88, -70); stroke(P.goldLo, 22, 'round'); circ(-22, -32, 14); fill(P.red); circ(26, -22, 14); fill(P.red); circ(0, 26, 12); fill(P.red) },
     bottiglia: function (k) { rr(-18, -106, 36, 42, 6); fill(WH); c.beginPath(); c.moveTo(-18, -66); c.quadraticCurveTo(-56, -52, -56, -10); c.lineTo(-56, 100); c.lineTo(56, 100); c.lineTo(56, -10); c.quadraticCurveTo(56, -52, 18, -66); c.closePath(); fill(A(k, 0.6)); sk(8); rr(-56, 4, 112, 44, 0); fill(A(WH, 0.85)) },
     divano: function (k) { rr(-82, -62, 164, 62, 16); fill(A(k, 0.75)); rr(-102, -10, 204, 72, 16); fill(k); rr(-108, -28, 32, 90, 12); fill(A(k, 0.9)); rr(76, -28, 32, 90, 12); fill(A(k, 0.9)); rr(-88, 62, 12, 24, 4); fill(WH); rr(76, 62, 12, 24, 4); fill(WH) },
@@ -722,18 +734,18 @@
     fabbrica: function (k, t) { for (var i = 0; i < 3; i++) { var p = frac(t * 0.5 + i / 3); circ(73 + sin(i * 2) * 8, -96 - p * 40, 12 + p * 14); fill(A(WH, 0.5 * (1 - p))) } rr(60, -92, 26, 186, 4); fill(A(k, 0.9)); path([[-102, 94], [-102, -10], [-52, -42], [-52, -10], [-2, -42], [-2, -10], [50, -42], [50, 94]], true); fill(A(k, 0.7)); sk(7) },
     bersaglio: function (k, t) { [92, 66, 40].forEach(function (r, i) { circ(0, 0, r); fill(i % 2 ? WH : P.red) }); circ(0, 0, 14); fill(P.red); var p = easeOut(prog(frac(t / 2.5) * 2.5, 0.2, 0.7)); path([[lerp(130, 10, p), lerp(-130, -10, p)], [lerp(190, 70, p), lerp(-190, -70, p)]]); stroke(P.gold, 10, 'round') },
   }
-  /** Words that call an icon, matched anywhere in the chapter (a leading space = start of a word). */
+  /** Words that call an icon, matched from the start of a word. */
   var IKW = {
     telefono: ['telefono', 'smartphone', 'cellulare', 'dispositivo', 'iphone', 'locale'],
     server: ['server', 'data center', 'datacenter', 'remoto'],
     cloud: ['cloud', 'nuvola', 'online'],
-    ia: [' ia ', ' ai ', 'intelligenza artificiale', 'modello', 'modelli', 'chatgpt', 'gemini', 'claude', 'llm', 'algoritm'],
+    ia: [' ia ', ' ai ', 'intelligenza artificiale', 'modello linguistic', 'modelli linguistic', 'chatgpt', 'gemini', 'claude', 'llm', 'algoritm'],
     chip: ['chip', 'processore', 'hardware', 'gpu', 'calcolo'],
     lucchetto: ['privacy', 'privat', 'sicurezza', 'sicuro', 'password', 'protett', 'riservat'],
     offline: ['offline', 'senza internet', 'senza rete', 'senza connessione'],
     wifi: ['internet', 'connession', ' rete', 'wifi', 'wi-fi'],
     fulmine: ['veloc', 'rapid', 'istantane', 'energia', 'elettric', 'subito'],
-    documento: ['document', ' pdf', ' file', 'testo', 'pagine', 'riassunt', 'contratt', 'modulo'],
+    documento: ['document', ' pdf', ' file', ' scritto ', ' scritta ', 'preventiv', 'testo', 'pagine', 'riassunt', 'contratt', 'modulo'],
     gruppo: ['persone', 'squadra', ' team', 'famiglia', 'utenti', 'clienti', 'tutti'],
     persona: ['utente', 'persona', 'cliente', 'chi usa'],
     globo: ['mondo', 'global', 'paesi', 'estero', 'internazional'],
@@ -747,18 +759,18 @@
     telescopio: ['telescop', 'osservatorio', 'osservatori astronomici'],
     occhio: [' vede', 'guarda', 'trasparen', 'visibil', 'osserv'],
     carrello: ['spesa', 'acquist', 'negozio', 'supermercat', 'compri'],
-    auto: [' auto ', 'macchina', ' guida', 'benzina'],
+    auto: [' auto ', 'automobil', 'in macchina', 'guidare', 'benzina'],
     cuore: ['salute', 'cuore', 'amore', 'benessere'],
-    libro: ['studi', 'scuola', 'impar', 'libro', 'lezion', ' corso'],
-    euro: ['€', 'euro', 'soldi', 'costo', 'costi', 'prezzo', 'abbonament', 'pagare', 'gratis', 'gratuit'],
+    libro: [' studia', ' studen', ' studi ', 'scuola', 'impar', 'libro', 'lezion'],
+    euro: ['€', 'euro', 'soldi', 'costo ', 'costi ', 'prezzo', 'abbonament', 'pagare', 'gratis', 'gratuit'],
     grafico: ['dati', 'statistic', 'percentual', 'numeri', 'crescita'],
     scudo: ['proteg', 'difesa', 'rischi', 'truff'],
     chiave: ['chiave', 'accesso', 'login', 'credenzial'],
     posta: ['email', 'e-mail', ' mail', 'posta', 'newsletter'],
-    calendario: ['giorni', 'settiman', ' mese', 'scadenz', 'calendario'],
+    calendario: ['giorni', 'settiman', ' mese', 'scadenz', 'calendario', ' lunedì', ' martedì', ' mercoledì', ' giovedì', ' venerdì', ' sabato', ' domenica', ' gennaio', ' febbraio', ' marzo', ' aprile', ' maggio', ' giugno', ' luglio', ' agosto', ' settembre', ' ottobre', ' novembre', ' dicembre'],
     ricerca: ['cerca', 'ricerca', 'trovare', 'google', 'motore di'],
     stella: ['miglior', 'qualità', 'stelle', 'recension'],
-    lampadina: ['idea', 'trucco', 'capire', 'scopri', 'consiglio'],
+    lampadina: ['idea ', 'idee ', 'trucco', 'capire', 'scopri', 'consiglio'],
     robot: ['robot', 'automa ', 'automazion'],
     laptop: ['computer', 'laptop', 'portatil', ' pc '],
     impronta: ['impronta', 'biometric', 'face id', 'identità'],
@@ -774,22 +786,30 @@
     pallone: ['calcio', 'pallone', 'partita', ' palla'],
     coppa: ['vince', 'vittori', 'campion', 'coppa', 'trofeo'],
     medaglia: ['medagli', 'primo posto', 'podio'],
-    manubrio: ['palestra', 'allenament', ' pesi', 'fitness', 'muscol'],
+    manubrio: ['palestra', 'allena', ' pesi', 'fitness', 'muscol', ' yoga', 'pilates'],
     bandiera: ['bandier', 'italia', 'nazion', 'arrivo'],
     posate: ['mangi', 'pranzo', ' cena', 'ristorant', 'pasto', 'pasti'],
     mela: ['mela', 'frutta', 'dieta', ' sano', 'vitamin'],
-    tazza: ['caffè', 'caffe', 'tazza', 'colazion', ' tè'],
+    tazza: ['caffè', 'caffe', 'tazz', 'colazion', ' tè ', ' moka', 'espresso', 'cappuccin', 'tisan'],
     pizza: ['pizza', 'fast food', 'cibo'],
+    chicco: ['miscela', 'tostat', 'chicc', 'arabica', 'cioccolat', 'nocciol'],
+    torta: ['torta', 'torte', ' dolc', 'pasticc', 'crostat', 'gelat', 'compleann'],
+    pane: [' pane ', 'pagnott', ' forno', 'farina', 'lievit', 'focacci', 'panett', 'panino', 'panini'],
+    calice: [' vino', ' vini ', 'aperitiv', 'cantina', 'cocktail', 'calice', 'vigneto'],
+    forbici: ['parrucchier', 'capelli', 'barbier', 'sartori', ' su misura', 'cucit', ' piega '],
+    fiore: [' fiore', ' fiori', 'bouquet', 'fiorist', 'estetic', 'profum', ' pelle '],
+    attrezzi: ['ripar', 'officin', 'manutenz', 'artigian', 'idraulic', 'install', 'attrezz'],
+    dente: ['dentist', ' denti ', 'spazzolin', 'carie', 'sorriso', 'ortodon'],
     bottiglia: ['bottigli', 'bere', 'bevand', ' vino', 'acqua'],
     divano: ['divano', 'relax', 'riposo', 'salotto', 'arred'],
-    pianta: ['pianta', 'piante', 'giardin', 'fiori'],
+    pianta: ['pianta', 'piante', 'giardin'],
     aereo: ['aereo', ' volo', ' voli', 'aeroporto'],
     valigia: ['valigia', 'vacanz', 'viaggio', 'bagagl'],
     mappa: ['mappa', 'posizion', 'indirizz', ' gps', 'luogo', 'luoghi'],
     bussola: ['bussola', 'direzion', 'orientar', 'rotta'],
     bici: ['bici', 'pedal', 'ciclis'],
     treno: ['treno', 'treni', ' metro', 'stazion', 'pendolar'],
-    nave: ['nave', ' mare', 'porto', 'crociera', 'barca'],
+    nave: ['nave ', ' mare', 'porto ', 'crociera', 'barca'],
     carburante: ['benzina', 'carburant', 'diesel', 'il pieno'],
     valigetta: ['lavoro', 'ufficio', 'aziend', 'impres', 'business', 'carriera'],
     laurea: ['laurea', 'universit', 'diploma', 'master'],
@@ -805,7 +825,7 @@
     albero: ['albero', 'alberi', 'bosco', 'foresta', 'legno'],
     riciclo: ['ricicl', 'riuso', 'rifiut', 'circolar'],
     pioggia: ['pioggia', 'piove', 'temporale', 'maltempo'],
-    neve: ['neve', 'invern', 'gelo', 'freddo'],
+    neve: ['neve', 'invern', 'gelo', ' freddo'],
     pannello: ['pannell', 'fotovoltaic', 'rinnovabil'],
     presa: ['presa', 'corrente', 'elettricit', 'caricator', 'spina'],
     pala: ['vento', 'eolic', 'pala '],
@@ -814,7 +834,7 @@
     borsa: ['shopping', 'borsa', 'compere', 'saldi'],
     etichetta: ['sconto', 'sconti', 'prezzo', 'prezzi', 'offert', 'promo', 'etichett'],
     carta: ['carta di credito', 'bancomat', 'contactless', 'pagament', 'carta '],
-    pacco: ['pacco', 'pacchi', 'spedizion', 'consegn', 'ordin', 'corriere'],
+    pacco: ['pacco', 'pacchi', 'spedizion', 'consegn', ' ordin', 'corriere'],
     negozio: ['negozio', 'negozi', 'bottega', 'vetrina', 'commerci'],
     salvadanaio: ['risparm', 'salvadanai', 'da parte'],
     banca: ['banca', 'banche', 'conto corrente', 'bonifico'],
@@ -824,13 +844,13 @@
     cuffie: ['cuffie', 'ascolt', 'podcast', 'audio'],
     microfono: ['microfon', 'intervist', 'canta', ' voce'],
     altoparlante: ['volume', 'suono', 'rumor', 'altoparlant'],
-    fotocamera: ['foto', 'fotograf', 'scatt', 'fotocamera'],
+    fotocamera: ['foto ', 'fotograf', 'scatt', 'fotocamera'],
     tavolozza: [' arte', 'disegn', 'colori', 'pittur', 'creativ', 'design'],
     play: ['youtube', ' film', 'serie tv', 'streaming', 'netflix'],
     pollice: [' like', 'mi piace', 'approv', 'consens', 'follower'],
     condividi: ['condivid', 'inoltr', 'share', 'invia'],
     hashtag: ['hashtag', 'social', 'trend', 'instagram', 'tiktok'],
-    bilancia: ['legge', 'leggi', 'giustizi', 'equilibri', 'diritt', 'avvocat'],
+    bilancia: ['legge ', 'leggi ', 'giustizi', 'equilibri', 'diritt', 'avvocat'],
     penna: ['firma', 'firmare', 'penna', 'sottoscriv'],
     zampa: [' cane', ' cani', 'gatto', 'gatti', 'animal', ' pet'],
     pesce: ['pesce', 'pesci', 'pesca', 'acquario'],
@@ -847,18 +867,19 @@
     while (s.charAt(i) === ' ') i++
     while (i > 0 && /[a-zà-ù0-9]/.test(s.charAt(i - 1))) i--
     var m = s.slice(i).match(/^[a-zà-ù0-9€-]+/), w = m ? m[0] : ''
-    return w.length <= 3 ? w.toUpperCase() : cut(w.charAt(0).toUpperCase() + w.slice(1), 14)
+    return /^([^aeiouàèéìòù]{1,3}|ia|ai|api|gpu)$/.test(w) ? w.toUpperCase() : cut(w.charAt(0).toUpperCase() + w.slice(1), 14)
   }
   /** Up to `max` icons for a line, in the order the words appear, each labelled with the word that called it. */
   function iconsFor(text, max) {
     var low = ' ' + String(text || '').toLowerCase().replace(/[’'.,:;!?()"«»]/g, ' ') + ' ', hits = []
     Object.keys(IKW).forEach(function (id) {
       var at = -1
-      IKW[id].forEach(function (k) { var j = low.indexOf(k); if (j >= 0 && (at < 0 || j < at)) at = j })
+      IKW[id].forEach(function (k) { var j = low.indexOf(/^[a-z]/.test(k) ? ' ' + k : k); if (j >= 0 && (at < 0 || j < at)) at = j }) // from the start of a word: "brevettato" is no "vetta"
       if (at >= 0) hits.push({ id: id, at: at })
     })
     hits.sort(function (a, b) { return a.at - b.at })
     var out = [], seen = {}
+    if (/(?:^|\s)(?:[Vv]ia|[Vv]iale|[Pp]iazza|[Cc]orso)\s[A-ZÀ-Ù]/.test(String(text || ''))) hits.unshift({ id: 'mappa', at: low.search(/\s(?:via|viale|piazza|corso)\s/) }) // a street address
     hits.forEach(function (h) { var l = wordAt(low, h.at); if (out.length < (max || 2) && !seen[l]) { seen[l] = 1; out.push({ id: h.id, label: l }) } })
     return out
   }
@@ -890,15 +911,15 @@
     primadopo: ['Prima e dopo', 2, 2, ['prima e dopo', 'invece di', 'al posto di', 'trasform', 'diventa', 'passa da']],
     bilancia: ['Bilancia', 2, 2, ['pesa ', 'pro e contro', 'vantagg', 'svantagg', 'equilibri', 'conviene', 'vale la pena']],
     sale: ['Sale', 1, 1, ['aument', 'cresc', ' sale ', 'salgono', 'raddopp', 'record', 'boom']],
-    scende: ['Scende', 1, 1, ['cala', 'calo', 'diminu', 'riduc', 'scende', 'crollo', 'taglia']],
-    griglia: ['Griglia', 4, 6, ['tipi di', 'esempi', 'categori', 'opzioni', 'alternative', 'diversi', 'vari ']],
-    spunte: ['Lista con spunte', 3, 3, ['passi', 'regole', 'consigli', 'cose da', 'checklist', 'step', 'ricorda']],
+    scende: ['Scende', 1, 1, [' cala ', ' calo ', 'diminu', 'riduc', 'scende', 'crollo', 'taglia i ', 'taglia le ']],
+    griglia: ['Griglia', 4, 6, ['tipi di', 'esempi', 'categori', 'opzioni', 'alternative', 'diversi', ' vari ']],
+    spunte: ['Lista con spunte', 3, 3, [' passi ', 'regole', 'consigli', 'cose da', 'checklist', 'step', 'ricorda']],
     contatore: ['Contatore', 1, 1, []],
     pioggia: ['Accumulo', 2, 3, ['tanti', 'tantissim', 'milioni', 'migliaia', 'accumul', 'raccogli', 'si riempie']],
     ciclo: ['Ciclo', 3, 4, ['ciclo', 'ogni volta', 'ripet', 'di nuovo', 'abitudin', 'routine', 'ogni giorno']],
-    bersaglio: ['Bersaglio', 1, 1, ['obiettiv', 'traguard', 'raggiung', 'centra', 'target', 'risultat']],
+    bersaglio: ['Bersaglio', 1, 1, ['obiettiv', 'traguard', 'raggiung', ' centra ', 'target', 'risultat']],
     lente: ['Lente', 1, 1, ['dettagl', 'analizz', 'scopri', 'nascost', 'da vicino', 'esamin', 'cerca']],
-    divieto: ['Divieto', 1, 1, ['evita', 'vietat', ' mai ', 'da non', 'non fare', 'errore', 'sbagli', 'attenzione a']],
+    divieto: ['Divieto', 1, 1, [' evita', 'da evitare', 'vietat', ' mai ', 'da non', 'non fare', 'errore', 'sbagli', 'attenzione a']],
     timeline: ['Linea del tempo', 3, 4, [' anni', 'storia', 'evoluz', 'nel 19', 'nel 20', 'infine', 'futuro', 'una volta']],
     scudo: ['Protezione', 1, 1, ['proteg', 'sicur', 'difend', 'riparo', 'privacy']],
     onda: ['Diffusione', 2, 4, ['diffond', 'condivid', 'annunc', 'comunic', 'virale', 'notific', 'raggiunge']],
@@ -911,15 +932,15 @@
     scoppio: ['Scoppio', 1, 1, ['esplod', 'esplos', 'improvvis', 'sorpresa', 'shock', 'di colpo']],
     pila: ['Pila', 3, 4, ['costruisc', 'fondament', 'mattone', 'pezzo dopo pezzo', 'strati', 'si somma']],
     semaforo: ['Semaforo', 1, 1, ['semaforo', 'via libera', 'pronti', ' stop', 'aspetta', 'partenza']],
-    settimana: ['Settimana', 1, 1, ['settiman', '7 giorni', 'sette giorni', 'lunedì', 'weekend']],
+    settimana: ['Settimana', 1, 1, ['settiman', '7 giorni', 'sette giorni', 'tutti i giorni']],
   }
   var CUE_ORDER = ['divieto', 'sfida', 'primadopo', 'bilancia', 'scudo', 'bersaglio', 'sale', 'scende', 'semaforo', 'podio', 'imbuto', 'scoppio', 'settimana', 'timeline', 'ciclo', 'spunte', 'scala', 'unione', 'percorso', 'pila', 'orbita', 'onda', 'pioggia', 'lente', 'griglia', 'hub', 'flusso', 'catena']
-  var ALT = { 1: ['eroe', 'lente', 'scudo', 'scoppio', 'onda', 'semaforo', 'bersaglio', 'settimana', 'contatore'], 2: ['flusso', 'sfida', 'orbita', 'bilancia', 'primadopo', 'unione'], 3: ['catena', 'hub', 'podio', 'griglia', 'percorso', 'ciclo', 'imbuto', 'timeline', 'pila'] }
+  var ALT = { 1: ['eroe', 'lente', 'scoppio'], 2: ['flusso', 'orbita', 'unione'], 3: ['catena', 'hub', 'griglia', 'percorso', 'pila'] }
   /* ---------- styles: the same scene drawn three ways (tile shape and colours), one per video ---------- */
   var STYLES = { neon: 'Neon', pastello: 'Pastello', linea: 'Linea' }, STY = 'neon'
   /** The layout a chapter's words call for, never the previous chapter's one. */
   function layoutFor(text, n, prev, i, hasNum) {
-    var low = ' ' + String(text || '').toLowerCase() + ' ', k
+    var low = ' ' + String(text || '').toLowerCase().replace(/[.,:;!?()"«»]/g, ' ') + ' ', k
     for (k = 0; k < CUE_ORDER.length; k++) { var id = CUE_ORDER[k]; if (id !== prev && LAYOUTS[id][3].some(function (w) { return low.indexOf(w) >= 0 })) return id }
     if (hasNum && prev !== 'contatore') return 'contatore'
     var alt = ALT[Math.min(3, Math.max(1, n))]
@@ -938,11 +959,15 @@
     social: ['Social', 'pollice hashtag condividi chat fotocamera play', ['social', 'instagram', 'tiktok', 'follower', ' like', ' post', ' reel', 'influencer']],
     comunicazione: ['Comunicazione', 'megafono chat posta notifica microfono altoparlante', ['comunica', 'messagg', 'annunc', 'pubblicit', 'parlare']],
     salute: ['Salute', 'cuore croce pillola termometro mela goccia', ['salute', 'medic', 'malatt', 'sintom', 'ospedal', 'benessere', 'sonno', 'dormire']],
-    medicina: ['Medicina', 'siringa pillola dna provetta croce termometro', ['farmac', 'vaccin', 'terapi', 'cura ', 'cure ', 'dottor']],
-    sport: ['Sport', 'pallone coppa medaglia manubrio bandiera orologio', ['sport', 'calcio', 'palestra', 'allen', 'partita', ' gara', 'corsa', 'atlet']],
-    cibo: ['Cibo', 'mela posate pizza tazza bottiglia carrello', ['cibo', 'mangi', 'alimentaz', 'dieta', 'ricett', 'cucin', 'ristorant', 'colazion']],
+    medicina: ['Medicina', 'croce termometro pillola provetta siringa dna', ['farmac', 'vaccin', 'terapi', ' cure ', 'dottor', 'dentist']],
+    sport: ['Sport', 'pallone coppa medaglia manubrio bandiera orologio', ['sport', 'calcio', 'palestra', ' yoga', 'pilates', 'allen', 'partita', ' gara', 'corsa', 'atlet']],
+    cibo: ['Cibo', 'mela posate pizza tazza bottiglia carrello', ['cibo', 'mangi', 'alimentaz', 'dieta', 'ricett', 'cucin', 'ristorant', 'colazion', 'gusto', 'sapor', ' menù', 'pizz', 'trattori']],
+    bar: ['Bar e caffetteria', 'tazza chicco torta mela cuore negozio', ['caffè', 'caffett', ' bar ', 'moka', 'espresso', 'cappuccin', 'miscela', 'tostat', 'torrefa']],
+    forno: ['Forno e pasticceria', 'pane torta tazza cuore orologio negozio', [' forno', ' pane ', 'panett', 'panific', 'pasticc', 'lievit', 'farina', 'torte', 'gelat', ' dolci']],
+    vino: ['Vino e cantina', 'calice bottiglia foglia posate montagna sole', [' vino', ' vini ', 'cantina', 'vigneto', 'enotec', 'aperitiv', 'cocktail', ' birr']],
+    bellezza: ['Bellezza', 'forbici fiore goccia cuore stella orologio', ['parrucchier', 'capelli', 'barbier', 'estetic', 'bellezza', 'manicur', 'trucco', ' unghie', ' pelle ', 'massagg']],
+    artigianato: ['Artigianato', 'attrezzi matita tavolozza regalo cuore negozio', ['artigian', 'fatto a mano', 'ceramic', 'falegnam', 'su misura', 'sartori', 'bottega', 'officin', 'ripar']],
     casa: ['Casa', 'casa divano lampadina pianta chiave presa', [' casa', 'arred', 'affitt', 'trasloc', 'bollett', 'condomin']],
-    immobiliare: ['Immobiliare', 'casa palazzo chiave mappa documento euro', ['immobil', 'mutuo', 'appartament', 'compravendit', 'agenzia']],
     viaggi: ['Viaggi', 'aereo valigia globo mappa bussola montagna', ['viagg', 'vacanz', 'turism', ' volo', 'hotel', 'ferie', 'estero']],
     trasporti: ['Trasporti', 'auto bici treno nave carburante mappa', ['traspor', 'traffico', 'mobilit', ' auto', 'treno', 'bici', 'pendolar']],
     lavoro: ['Lavoro', 'valigetta documento calendario grafico gruppo laptop', ['lavor', 'ufficio', 'carriera', 'colloqui', 'aziend', 'impres', 'capo ']],
@@ -951,12 +976,14 @@
     scienza: ['Scienza', 'atomo provetta dna razzo lampadina ricerca', ['scienz', 'ricerca', 'esperiment', 'fisic', 'chimic', 'scopert']],
     ambiente: ['Ambiente', 'foglia albero riciclo goccia sole montagna', ['ambient', 'clima', 'inquin', 'sostenib', 'ecolog', 'natura', 'green']],
     energia: ['Energia', 'fulmine batteria sole pannello pala presa', ['energi', 'elettric', 'solare', 'rinnovabil', ' gas', 'consumi']],
-    meteo: ['Meteo', 'sole pioggia neve cloud termometro albero', ['meteo', 'pioggia', 'neve', 'caldo', 'freddo', 'estate', 'invern']],
+    meteo: ['Meteo', 'sole pioggia neve cloud termometro albero', ['meteo', 'pioggia', 'neve', ' caldo', ' freddo', 'estate', 'invern']],
     shopping: ['Shopping', 'carrello borsa etichetta carta pacco negozio', ['shopping', 'acquist', 'negozi', 'sconto', 'saldi', 'offert', 'prezz']],
-    ecommerce: ['E-commerce', 'pacco carrello laptop carta posta mappa', ['e-commerce', 'ecommerce', 'spedizion', 'ordin', 'consegn', 'amazon']],
+    ecommerce: ['E-commerce', 'pacco carrello laptop carta posta mappa', ['e-commerce', 'ecommerce', 'spedizion', ' ordin', 'consegn', 'amazon']],
     finanza: ['Finanza personale', 'salvadanaio banca euro grafico carta calcolatrice', ['soldi', 'risparm', 'banca', ' conto', 'budget', 'spese', 'debit', 'prestit']],
     pagamenti: ['Pagamenti', 'carta telefono euro lucchetto banca etichetta', ['pagament', 'carta di credito', 'bonifico', 'paypal', 'contactless']],
-    legale: ['Legale', 'bilancia documento penna lucchetto palazzo chiave', ['legge', 'legal', 'contratt', 'avvocat', 'diritt', 'tribunal', 'norm', 'multa']],
+    // after the money topics: on a tie the first wins, and a lone "euro" must not bring houses and keys
+    immobiliare: ['Immobiliare', 'casa palazzo chiave mappa documento euro', ['immobil', 'mutuo', 'appartament', 'compravendit', 'agenzia']],
+    legale: ['Legale', 'bilancia documento penna lucchetto palazzo chiave', ['legge', 'legal', 'contratt', 'avvocat', 'diritt', 'tribunal', ' norma ', ' norme ', ' multa']],
     famiglia: ['Famiglia', 'gruppo bambino casa cuore regalo calendario', ['famigli', 'figli', 'genitor', 'bambin', 'matrimon', 'coppia']],
     animali: ['Animali', 'zampa pesce cuore casa pianta goccia', ['animal', ' cane', 'gatto', 'veterinar', ' pet']],
     musica: ['Musica', 'nota cuffie microfono altoparlante play stella', ['music', 'canzon', 'concert', ' band', 'cantant', 'playlist', 'spotify']],
@@ -968,9 +995,9 @@
     eventi: ['Eventi', 'regalo calendario nota stella bandiera fuoco', ['event', 'festa', 'compleann', 'natale', 'celebraz']],
     industria: ['Industria', 'fabbrica ingranaggio fulmine pacco palazzo carburante', ['industri', 'fabbric', 'produzion', 'manifattur', 'logistic']],
     innovazione: ['Innovazione', 'razzo atomo stella globo lampadina chip', ['spazio', 'nasa', 'pianet', 'razzo', 'innovaz', 'futuro', 'startup']],
-    marketing: ['Marketing', 'megafono bersaglio grafico pollice hashtag lampadina', ['marketing', 'clienti', 'vendit', 'campagn', ' brand', 'pubblicit']],
+    marketing: ['Marketing', 'megafono bersaglio grafico pollice hashtag lampadina', ['marketing', 'vendit', 'campagn', ' brand', 'pubblicit']],
     benessere: ['Benessere', 'cuore manubrio mela goccia sole orologio', ['benessere', 'stress', 'relax', 'meditaz', 'forma fisica', 'stile di vita']],
-    startup: ['Startup', 'razzo lampadina grafico gruppo laptop bersaglio', ['startup', 'fondator', 'idea di business', 'lanciare', 'prodotto']],
+    startup: ['Startup', 'razzo lampadina grafico gruppo laptop bersaglio', ['startup', 'fondator', 'idea di business', 'lanciare']],
     notizie: ['Notizie', 'documento megafono globo notifica occhio fotocamera', ['notizi', 'giornal', 'news', 'cronaca', 'attualit']],
     politica: ['Politica', 'palazzo bandiera megafono bilancia gruppo documento', ['politic', 'governo', 'elezion', 'parlament', ' voto', 'comune']],
     motori: ['Motori', 'auto carburante chiave mappa batteria tachimetro', ['motor', 'automobil', 'elettrica', 'patente', 'guida', 'ricarica']],
@@ -981,7 +1008,7 @@
   var GENERIC = 'lampadina stella persona gruppo bersaglio orologio'
   /** The domain a video talks about: its words, plus the icons its words call. '' when none. */
   function domainOf(text) {
-    var low = ' ' + String(text || '').toLowerCase() + ' ', hit = {}, best = '', bs = 0
+    var low = ' ' + String(text || '').toLowerCase().replace(/[.,:;!?()"«»]/g, ' ') + ' ', hit = {}, best = '', bs = 0
     iconsFor(text, 12).forEach(function (x) { hit[x.id] = 1 })
     Object.keys(DOMAINS).forEach(function (d) {
       var D = DOMAINS[d], s = 0
@@ -998,10 +1025,13 @@
     return ic.slice(0, 2)
   }
   /** The chapter's icons cut or filled up to what the layout shows, the domain lending the missing ones (no label). */
-  function fitIcons(ic, layout, dom) {
-    var L = LAYOUTS[layout], out = ic.slice(0, L[2]), have = {}
+  function fitIcons(ic, layout, dom, seen) {
+    var L = LAYOUTS[layout], out = ic.slice(0, L[2]), have = {}, pool = (DOMAINS[dom] ? DOMAINS[dom][1] : GENERIC).split(' ')
     out.forEach(function (x) { have[x.id] = 1 })
-    ;((DOMAINS[dom] ? DOMAINS[dom][1] : GENERIC) + ' ' + GENERIC).split(' ').forEach(function (id) { if (out.length < L[1] && !have[id] && ICONS[id]) { have[id] = 1; out.push({ id: id, label: '' }) } })
+    seen = seen || {}
+    // icons this video has already shown go last
+    pool = pool.filter(function (id) { return !seen[id] }).concat(pool.filter(function (id) { return seen[id] }), GENERIC.split(' '))
+    pool.forEach(function (id) { if (out.length < L[1] && !have[id] && ICONS[id]) { have[id] = 1; out.push({ id: id, label: '' }) } })
     return out
   }
   /** Every named scene: the 18 money scenes plus domain × layout × style ("salute.ciclo.pastello"). */
@@ -1049,8 +1079,8 @@
   function row(vs) { // 1-3 tiles in a row, wired with packets, or A VS B
     return function (t, dur, ic) {
       var n = Math.min(3, ic.length), cl = palette6(), cy = n === 1 ? 400 : 420
-      var pos = n === 1 ? [[450, cy]] : n === 2 ? [[205, cy], [695, cy]] : [[150, cy], [450, cy], [750, cy]]
-      var s = n === 1 ? 1.5 : n === 2 ? 1.15 : 0.8, wires = ease(prog(t, 0.55, 0.9)), half = 130 * s + 14
+      var pos = n === 1 ? [[450, cy]] : n === 2 ? [[200, cy], [700, cy]] : [[150, cy], [450, cy], [750, cy]]
+      var s = n === 1 ? 1.75 : n === 2 ? 1.25 : 0.8, wires = ease(prog(t, 0.55, 0.9)), half = 130 * s + 14
       if (n === 1) for (var k = 0; k < 3; k++) { var ph = frac(t * 0.6 + k / 3); ring(450, cy, 220 + 200 * ph, A(cl[0], (1 - ph) * 0.4), 8) }
       if (n > 1 && !vs) for (var w = 0; w < n - 1; w++) {
         lane(t, pos[w][0] + half, pos[w + 1][0] - half, cy - 26, cl[w], false, wires)
@@ -1059,7 +1089,7 @@
       for (var i = 0; i < n; i++) {
         var pop = back(prog(t, 0.08 + i * 0.2, 0.55 + i * 0.2))
         tile(pos[i][0], pos[i][1] + sin(t * 2 + i * 1.7) * 6, pop * s, ic[i].id, cl[i], t + i, 1)
-        tagT(ic[i].label, pos[i][0], pos[i][1] + 130 * s + 52, n === 3 ? 40 : 48, n === 3 ? 270 : 400, pop)
+        tagT(ic[i].label, pos[i][0], pos[i][1] + 130 * s + (n === 1 ? 92 : 56), n === 3 ? 40 : 48, n === 3 ? 270 : 400, pop)
       }
       if (n === 2 && vs) withT(450, cy, back(prog(t, 0.5, 0.9)) * (1 + 0.05 * sin(t * 5)), function () { circ(0, 0, 62); fill('#fff'); label('VS', 48, P.navy, 0, 0) })
     }
@@ -1169,11 +1199,11 @@
     },
     lente: function (t, dur, ic) {
       var col = P.blue, pop = back(prog(t, 0, 0.45)), al = ease(prog(t, 0.4, 0.8)), mx = 450 + cos(t * 1.1) * 130, my = 400 + sin(t * 1.6) * 100
-      tile(450, 400, 1.25 * pop, ic[0].id, col, t, 0.6)
+      tile(450, 400, 1.7 * pop, ic[0].id, col, t, 0.75)
       if (al > 0) {
-        c.save(); c.globalAlpha *= al; c.beginPath(); c.arc(mx, my, 125, 0, 2 * PI); c.clip(); rr(mx - 125, my - 125, 250, 250, 0); fill(P.navy)
-        c.translate(mx, my); c.scale(1.7, 1.7); c.translate(-mx, -my); tile(450, 400, 1.25, ic[0].id, col, t, 1); c.restore()
-        c.save(); c.globalAlpha *= al; path([[mx + 92, my + 92], [mx + 180, my + 180]]); stroke(WH, 28, 'round'); ring(mx, my, 125, WH, 14); c.restore()
+        c.save(); c.globalAlpha *= al; c.beginPath(); c.arc(mx, my, 150, 0, 2 * PI); c.clip(); rr(mx - 150, my - 150, 300, 300, 0); fill(P.navy)
+        c.translate(mx, my); c.scale(1.5, 1.5); c.translate(-mx, -my); tile(450, 400, 1.7, ic[0].id, col, t, 1); c.restore()
+        c.save(); c.globalAlpha *= al; path([[mx + 110, my + 110], [mx + 205, my + 205]]); stroke(WH, 30, 'round'); ring(mx, my, 150, WH, 15); c.restore()
       }
       tagT(ic[0].label, 450, 800, 46, 700, pop)
     },
@@ -1647,7 +1677,7 @@
       }
       if (q) o.q = q
       var big = str(ch.big, 14), caption = str(ch.caption, 80), answer = title + ' ' + plain(html)
-      if (!big && mode === 'explainer') big = numberIn(answer) // the answer's figure, big, beside its scene
+      if (!big && mode === 'explainer') { big = numberIn(answer); if (!big && (big = quantityIn(title))) o._qty = 1 } // the answer's figure, big, beside its scene
       if (big) o.big = big
       if (caption) o.caption = caption
       // the "?" scene only opens the video: a later chapter answers, so its scene comes from the answer
@@ -1691,20 +1721,24 @@
       var lineOf = function (ch) { return ch.title + ' ' + plain(ch.html) + ' ' + (ch.q || '') + ' ' + (ch.speech || '') } // title first: its words pick the icons
       var talk = chapters.filter(function (ch) { return moneyTalk(lineOf(ch)) }).length
       var noMoney = talk < Math.max(1, Math.ceil(chapters.length / 3)) && !moneyTalk(intro.title)
-      var dom = domainOf(intro.title + ' ' + chapters.map(lineOf).join(' ')), prevL = ''
+      var dom = domainOf(intro.title + ' ' + chapters.map(lineOf).join(' ')), prevL = '', seen = {}
       // one style for the whole video: the first one asked for, else one picked from the title (same title, same look)
       var asked = chapters.filter(function (ch) { return ch._sty })[0], styles = Object.keys(STYLES)
       var vStyle = asked ? asked._sty : styles[String(intro.title).split('').reduce(function (s, x) { return s + x.charCodeAt(0) }, 0) % styles.length]
       chapters.forEach(function (ch, i) {
         var line = lineOf(ch), sty = ch._sty || vStyle
         delete ch._sty; delete ch.style
+        var qty = ch._qty; delete ch._qty
         if (noMoney && !(NEUTRAL[ch.scene] && !(i && ch.scene === 'domanda'))) ch.scene = 'icone'
         var guessed = !(ch._ic && ch._ic.length), ic = !guessed ? ch._ic : ch.scene === 'icone' ? iconsFor(line, 3) : [], L = ch._lay, d = ch._dom || dom
         delete ch._ic; delete ch._lay; delete ch._dom; delete ch.icons; delete ch.layout
-        if (ch.scene !== 'icone') { prevL = ''; return }
+        if (ch.scene !== 'icone') { if (qty) delete ch.big; prevL = ''; return }
         L = L || layoutFor(line, ic.length || 1, prevL, i, /\d/.test(ch.big || ''))
         if (guessed && LAYOUTS[L][2] === 2 && ic.length > 2) ic = sidesOf(ic, line)
-        ch.icons = fitIcons(ic, L, d) // icons then layout: validate(validate(x)) keeps the same key order
+        ic = fitIcons(ic, L, d, seen)
+        if (guessed && ch.big) ic.forEach(function (x) { if (x.label && ch.big.toLowerCase().indexOf(x.label.toLowerCase()) >= 0) x.label = '' }) // "24 ore" already says it
+        ic.forEach(function (x) { seen[x.id] = 1 })
+        ch.icons = ic // icons then layout: validate(validate(x)) keeps the same key order
         ch.layout = prevL = L
         ch.style = sty
       })
@@ -1714,6 +1748,7 @@
     var p0 = obj(c0.provocation), l1 = cutRich(p0.line1 || '', 130), l2 = cutRich(p0.line2 || '', 170)
     if (!plain(l1) && !plain(l2)) { l1 = 'Adesso lo sai.'; l2 = 'La differenza la fa <span class="hl-gold">quello che fai oggi</span>.' }
     out.provocation = { line1: l1, line2: l2, speech: spoken(p0.speech, 340) || spoken(plain(l1) + ' ' + plain(l2), 340) }
+    if (p0.recap === true && chapters.length > 1) out.provocation.recap = true
 
     var t0 = obj(c0.cta), defs = /yourv[e€][s$]t/i.test(name) ? FEATURES_YV : FEATURES_GEN
     var feats = arr(t0.features).map(obj).map(function (f) { return { title: str(f.title, 34), desc: str(f.desc, 72) } }).filter(function (f) { return f.title }).slice(0, 4)
@@ -1727,8 +1762,8 @@
     out.timing = { bodyEndP: clampN(num(tm.bodyEndP, num(tm.chartEndP, 0.72)), 0.3, 0.95), freezeEndP: clampN(num(tm.freezeEndP, 0.76), 0.3, 0.97), provEndP: clampN(num(tm.provEndP, 0.87), 0.3, 0.99) }
     if (tot > 0) out.timing.totalDurationSec = clampN(tot, 10, 180)
     if (isFinite(num(c0.speed, NaN))) out.speed = clampN(num(c0.speed, 1), 1, 2) // default playback speed for plan()
-    // the finance disclaimer is Yourv€$t's default only: a bakery's video without one stays without one
-    out.disclaimer = c0.disclaimer === false ? false : str(c0.disclaimer, 120) || (/yourv[e€][s$]t/i.test(name) ? DISCLAIMER : false)
+    // the finance disclaimer is Yourv€$t's default, and only when the video talks about money
+    out.disclaimer = c0.disclaimer === false ? false : str(c0.disclaimer, 120) || (/yourv[e€][s$]t/i.test(name) && (DATA[mode] || moneyTalk([intro.title, out.headerSubtitle].concat(chapters.map(function (ch) { return [ch.title, plain(ch.html), ch.speech, ch.big].join(' ') })).join(' ').replace(/€/g, ' risparmio '))) ? DISCLAIMER : false)
     return out
   }
 
@@ -1738,13 +1773,17 @@
     if (ch.scene === 'confronto') {
       if (low.indexOf('distribuzion') >= 0 && low.indexOf('accumul') >= 0) { title = 'Distribuzione'; alt = 'Accumulo' } else {
         var parts = (ch.big || ch.title).split(/\s+(?:vs\.?|contro|o)\s+/i)
-        title = cut(parts[0] || 'A', 14); alt = cut(parts[1] || 'B', 14)
+        var sides = rich(ch.html).reduce(function (o, k) { if (k.col === 'a' || k.col === 'b') o[k.col] = (o[k.col] ? o[k.col] + ' ' : '') + k.t; return o }, {})
+        // a side too long for its card is replaced by the two highlighted names
+        if (parts.some(function (p) { return p.length > 15 }) && sides.a && sides.b && sides.a.length < 15 && sides.b.length < 15) parts = [sides.a, sides.b]
+        var side = function (p) { p = cut(p.replace(/[.!?]+$/, ''), 14); return p.charAt(0).toUpperCase() + p.slice(1) }
+        title = side(parts[0] || 'A'); alt = side(parts[1] || 'B')
       }
     }
     if (ch.scene === 'cta') { title = 'Prova ' + brandName; alt = 'Link in bio' }
     var dm = low.match(/\b([1-9]|[12]\d|3[01])\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)/)
     var ym = low.match(/\b(\d{1,2})\s+anni\b/)
-    return { title: title, alt: alt, number: /\d/.test(ch.big || '') ? ch.big : numberIn(text), day: dm ? +dm[1] : 0, years: ym && +ym[1] >= 1 && +ym[1] <= 60 ? +ym[1] : 0,
+    return { title: title, alt: alt, number: /\d/.test(ch.big || '') ? ch.big : numberIn(text), day: dm ? +dm[1] : 0, due: !!dm || /scad|entro il |termine/.test(low), years: ym && +ym[1] >= 1 && +ym[1] <= 60 ? +ym[1] : 0,
       icons: ch.icons || [], layout: ch.layout || '', style: ch.style || '', link: /(\bvs\b|\bcontro\b|invece|mentre|oppure|differenz|confront)/.test(low) ? 'vs' : 'flow' }
   }
   /** opts.durations (optional, final seconds, e.g. the real voice measured at opts.speed): {intro, chapters: [], provocation, cta}; without them time comes from word count.
@@ -1836,7 +1875,7 @@
     var bar = { x: pad, y: header.y + header.h + sub + 6 * u, w: W - 2 * pad, h: 3 * u }
     var disc = { x: pad, y: bottom - 10 * u, w: W - 2 * pad }
     var y0 = bar.y + bar.h + 10 * u, y1 = disc.y - 14 * u, gap = 10 * u
-    var bannerH = (wide ? 104 : tall ? 196 : 148) * u
+    var bannerH = (wide ? cfg.editorial ? 122 : 104 : tall ? 196 : 148) * u
     var banner = { x: pad, y: y1 - bannerH, w: W - 2 * pad, h: bannerH }
     var vis = { x: pad, y: y0, w: W - 2 * pad, h: banner.y - gap - y0 }
     var kpiH = DATA[cfg.mode] ? (wide ? 64 : tall ? 78 : 66) * u : 0
@@ -1860,7 +1899,13 @@
         setF(k.bold ? 800 : w, size, fam)
         var kw = c.measureText(k.t).width + (k.chip ? size * 0.7 : 0)
         var g = cur && cur.items.length && k.gap ? sp : 0
-        if (!cur || (cur.items.length && cur.w + g + kw > maxW)) { cur = { w: 0, items: [] }; lines.push(cur); g = 0 }
+        if (!cur || (cur.items.length && cur.w + g + kw > maxW)) {
+          var moved = [], j = k.gap === false && cur ? cur.items.length - 1 : 0
+          while (j > 0 && cur.items[j].k.gap === false) j--
+          if (j > 0) { moved = cur.items.splice(j); var end = cur.items[j - 1]; cur.w = end.x + end.w } // a full stop goes to the next line with its word
+          cur = { w: 0, items: [] }; lines.push(cur); g = 0
+          moved.forEach(function (it) { it.x = cur.w; cur.w += it.w; cur.items.push(it) })
+        }
         cur.items.push({ k: k, x: cur.w + g, w: kw }); cur.w += g + kw
         widest = Math.max(widest, cur.w)
       }
@@ -1878,7 +1923,8 @@
         var k = it.k, col = colOf(pa, k.col, base), tx = x0 + it.x
         setF(k.bold ? 800 : F.wt, F.size, F.fam)
         if (k.chip) { var ph = F.size * 1.3; rr(tx, cy - ph / 2, it.w, ph, F.size * 0.3); fill(A(col, 0.15)); stroke(A(col, 0.45), Math.max(1, F.size * 0.05)); tx += F.size * 0.35 }
-        c.fillStyle = col; c.fillText(k.t, tx, cy)
+        c.save(); if (k.al != null) c.globalAlpha *= k.al
+        c.fillStyle = col; c.fillText(k.t, tx, cy); c.restore()
         if (k.und) { c.fillStyle = A(pa.a, 0.7); c.fillRect(tx, cy + F.size * 0.55, it.w, Math.max(2, F.size * 0.09)) }
       })
     })
@@ -1902,6 +1948,7 @@
   function box(R, r, fillS, strokeS, lw) { rr(R.x, R.y, R.w, R.h, r); fill(fillS); if (strokeS) stroke(strokeS, lw || 1) }
   function logoBox(x, y, s, pa) {
     rr(x, y, s, s, s * 0.28); fill(grad(pa.a, pa.b, x, y, s, s))
+    if (!/yourv[e€][s$]t/i.test(BRAND.name)) { shrinkLine(BRAND.name.replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase(), 850, s * 0.66, FD, x + s / 2, y + s * 0.53, s, '#020617', 'center'); return }
     var k = s * 0.6 / 24
     c.save(); c.translate(x + s * 0.2, y + s * 0.2); c.scale(k, k)
     c.beginPath(); c.moveTo(3, 17); c.lineTo(9, 11); c.lineTo(13, 15); c.lineTo(21, 7); c.moveTo(16, 7); c.lineTo(21, 7); c.lineTo(21, 12)
@@ -1935,20 +1982,22 @@
     var x = h.x + s + 9 * u, right = h.x + h.w
     setF(700, 15 * u, FD)
     x += line(cfg.brand.name, x, cy, h.w * 0.4, '#fff') + 12 * u
-    var tag = MODE_TAG[cfg.mode]
-    setF(700, 10 * u, FM)
-    var bw = c.measureText(tag).width + 27 * u, bh = 21 * u
-    rr(x, cy - bh / 2, bw, bh, bh / 2); fill('#0f172a'); stroke('#334155', u)
-    circ(x + 10 * u, cy, 3.2 * u); fill(A(pa.a, 0.55 + 0.45 * sin(t * 4)))
-    c.fillStyle = '#e2e8f0'; c.textAlign = 'left'; c.fillText(tag, x + 17 * u, cy + 0.5)
-    x += bw + 12 * u
+    if (!cfg.editorial) { // new reels carry their own label on the cover
+      var tag = MODE_TAG[cfg.mode]
+      setF(700, 10 * u, FM)
+      var bw = c.measureText(tag).width + 27 * u, bh = 21 * u
+      rr(x, cy - bh / 2, bw, bh, bh / 2); fill('#0f172a'); stroke('#334155', u)
+      circ(x + 10 * u, cy, 3.2 * u); fill(A(pa.a, 0.55 + 0.45 * sin(t * 4)))
+      c.fillStyle = '#e2e8f0'; c.textAlign = 'left'; c.fillText(tag, x + 17 * u, cy + 0.5)
+      x += bw + 12 * u
+    }
     var sw = 0
     if (cfg.sector) {
       setF(500, 11 * u, FM)
       sw = Math.min(c.measureText(cfg.sector).width + 20 * u, Math.max(0, right - x))
       if (sw > 60 * u) { rr(right - sw, cy - 13 * u, sw, 26 * u, 8 * u); fill('rgba(15,23,42,0.9)'); stroke('#1e293b', u); line(cfg.sector, right - sw + 10 * u, cy + 0.5, sw - 20 * u, '#94a3b8') } else sw = 0
     }
-    if (cfg.headerSubtitle) {
+    if (cfg.headerSubtitle && !(cfg.editorial && t < pl.bodyStart)) { // the cover already shows the title
       setF(700, 13 * u, FD)
       if (L.wide) { if (right - sw - 16 * u - x > 80 * u) line(cfg.headerSubtitle, x, cy, right - sw - 16 * u - x, '#cbd5e1') } else line(cfg.headerSubtitle, h.x, h.y + h.h + L.sub / 2, h.w, '#cbd5e1')
     }
@@ -2204,6 +2253,8 @@
     paint(F, x, y + (maxH - F.h) / 2, align, col, pl.cfg.palette)
     c.restore()
   }
+  /** The figure counting up to its value, then exactly as written. */
+  function countUp(big, a) { var b = parseBig(big), e = easeOut(prog(a, 0.15, 1.1)); return b && e < 1 && b.v >= 3 ? b.pre + nf(b.v * e, b.dec) + b.post : big }
   function explainer(pl, R, bt) {
     var st = chapterAt(pl, bt), ch = pl.cfg.chapters[st.i], u = pl.u, acc = colOf(pl.cfg.palette, ch.accent, pl.cfg.palette.a), SP = pl.speed
     var qa = st.qd * SP, lead = st.i === 0 && !qa ? 0.7 : 0 // the first scene starts already in (frame 0 is the cover), unless a question comes first
@@ -2214,16 +2265,16 @@
       sq = Math.min(R.h, R.w * 0.5); sx = R.x + (ch.big ? R.w * 0.27 - sq / 2 : R.w / 2 - sq / 2); sy = R.y + (R.h - sq) / 2
       if (ch.big) bigR = { x: R.x + R.w * 0.55, y: R.y + R.h * 0.25, w: R.w * 0.43, h: R.h * 0.5, align: 'left' }
     } else {
-      var bh = ch.big ? R.h * 0.2 : 0
+      var bh = ch.big ? R.h * 0.24 : 0
       sq = Math.min(R.w, R.h - bh); sx = R.x + (R.w - sq) / 2; sy = R.y + bh + (R.h - bh - sq) / 2
-      if (ch.big) bigR = { x: R.x + R.w / 2, y: R.y, w: R.w, h: bh, align: 'center' }
+      if (ch.big) bigR = { x: R.x + R.w / 2, y: R.y + bh * 0.12, w: R.w, h: bh * 0.88, align: 'center' }
     }
-    glow(sx + sq / 2, sy + sq / 2, sq * 0.6, acc, 0.1)
+    glow(sx + sq / 2, sy + sq / 2, sq * (pl.cfg.editorial ? 0.85 : 0.6), acc, pl.cfg.editorial ? 0.24 : 0.1)
     if (out < 1) { var pi = st.i - 1, ps = pl.chSegs[pi], pd = (ps.dur - ps.qd) * SP; sceneBox(pl, pi, pd + st.a + (pi === 0 && !ps.qd ? 0.7 : 0), pd, sx + sq * 0.03 * out, sy - 30 * u * out, sq * (1 - 0.06 * out), 1 - out) }
     qCard(pl, R, ch.q, st.pre ? 0 : qAlpha(st.a, qa), acc)
-    var sc = 0.94 + 0.06 * x
-    sceneBox(pl, st.i, lt, (st.dur - st.qd) * SP, sx + sq * (1 - sc) / 2, sy + sq * (1 - sc) / 2 + 30 * u * (1 - x), sq * sc, x)
-    if (bigR) withKin(kin(st.pre ? 0.6 : st.a - qa, 0.15, 18 * u), function () { bigText(pl, ch.big, bigR.x, bigR.y, bigR.w, bigR.h, acc, bigR.align) })
+    var sc = 0.94 + 0.06 * x + (st.pre ? 0 : 0.05 * st.p), side = st.i % 2 ? 60 * u * (1 - x) : 0 // slow push-in; odd chapters come from the side
+    sceneBox(pl, st.i, lt, (st.dur - st.qd) * SP, sx + sq * (1 - sc) / 2 + side, sy + sq * (1 - sc) / 2 + (side ? 0 : 30 * u * (1 - x)), sq * sc, x)
+    if (bigR) withKin(kin(st.pre ? 0.6 : st.a - qa, 0.15, 18 * u), function () { bigText(pl, countUp(ch.big, st.pre ? 9 : st.a - qa), bigR.x, bigR.y, bigR.w, bigR.h, acc, bigR.align) })
   }
   function list(pl, R, bt) {
     var cfg = pl.cfg, u = pl.u, pa = cfg.palette, chs = cfg.chapters, n = chs.length, st = chapterAt(pl, bt)
@@ -2379,16 +2430,36 @@
     })
     c.restore()
   }
+  /** Closing recap: the title and every chapter ticked off, one after the other. */
+  function recapOverlay(pl, lt, maxW, room) {
+    var L = pl.L, u = pl.u, pa = pl.cfg.palette, chs = pl.cfg.chapters.slice(0, 5), x = (pl.W - maxW) / 2, ic = 34 * u, gap = 18 * u
+    var head = fit(rich(pl.cfg.provocation.line1), maxW, room * 0.26, (L.wide ? 40 : 38) * u, 16 * u, 800, FD, 1.1)
+    var rows = chs.map(function (ch) { return fit(toks(ch.title || plain(ch.html) || ch.speech), maxW - ic - 14 * u, room * 0.62 / chs.length - gap, (L.wide ? 24 : 25) * u, 11 * u, 700, FD, 1.18) })
+    var h = head.h + 26 * u + rows.reduce(function (s, F) { return s + Math.max(F.h, ic) + gap }, -gap), y = (L.y0 + L.y1) / 2 - h / 2
+    withKin(kin(lt, 0.1, 14 * u), function () { paint(head, x, y, 'left', '#ffffff', pa) })
+    y += head.h + 26 * u
+    rows.forEach(function (F, i) {
+      var rh = Math.max(F.h, ic), y0 = y, at = 0.4 + i * 0.3
+      withKin(kin(lt, at, 16 * u), function () {
+        circ(x + ic / 2, y0 + rh / 2, ic / 2); fill(colOf(pa, chs[i].accent, pa.a))
+        c.save(); c.translate(x + ic / 2, y0 + rh / 2); c.scale(ic / 60, ic / 60); poly([[-14, 1], [-4, 11], [15, -11]], prog(lt, at + 0.15, at + 0.45), '#020617', 7); c.restore()
+        paint(F, x + ic + 14 * u, y0 + (rh - F.h) / 2, 'left', '#f1f5f9', pa)
+      })
+      y += rh + gap
+    })
+  }
   function provOverlay(pl, lt, dur) {
     var L = pl.L, u = pl.u, pa = pl.cfg.palette, P0 = pl.cfg.provocation, cx = pl.W / 2
     var maxW = Math.min(pl.W - 2 * L.pad, (L.wide ? 860 : 620) * u)
     var a1 = easeOut(prog(lt, dur * 0.04, dur * 0.04 + 0.7)), a2 = easeOut(prog(lt, dur * 0.34, dur * 0.34 + 0.7))
     var room = L.y1 - L.y0 - 90 * u
+    if (P0.recap) { recapOverlay(pl, lt, maxW, room); return }
     var f1 = fit(rich(P0.line1), maxW, room * 0.42, (L.wide ? 48 : 36) * u, 16 * u, 700, FD, 1.18)
     var f2 = fit(rich(P0.line2), maxW, room * 0.58, (L.wide ? 40 : 32) * u, 14 * u, 700, FD, 1.25)
-    var h = 34 * u + 26 * u + f1.h + 26 * u + f2.h, y = (L.y0 + L.y1) / 2 - h / 2
-    withKin(kin(lt, 0, 10 * u), function () { verdictPill(pl, cx, y + 17 * u, 12 * u) })
-    y += 34 * u + 26 * u
+    var pill = pl.cfg.editorial ? 0 : 60 * u // an editorial reel already has the title as its first line
+    var h = pill + f1.h + 26 * u + f2.h, y = (L.y0 + L.y1) / 2 - h / 2
+    if (pill) withKin(kin(lt, 0, 10 * u), function () { verdictPill(pl, cx, y + 17 * u, 12 * u) })
+    y += pill
     var y1 = y
     withKin({ a: a1, dy: (1 - a1) * 16 * u }, function () { paint(f1, cx, y1, 'center', '#e2e8f0', pa) })
     y += f1.h + 26 * u
@@ -2396,7 +2467,7 @@
     withKin({ a: a2, dy: (1 - a2) * 24 * u }, function () { paint(f2, cx, y2, 'center', '#ffffff', pa) })
   }
   function ctaOverlay(pl, lt, now) {
-    var L = pl.L, u = pl.u, cfg = pl.cfg, pa = cfg.palette, T = cfg.cta
+    var L = pl.L, cfg = pl.cfg, pa = cfg.palette, T = cfg.cta, u = pl.u * (T.compact && !T.features.length ? 1.35 : 1)
     var cardW = L.wide ? Math.min(pl.W - 2 * L.pad, 780 * u) : pl.W - 2 * L.pad, ip = (L.tall ? 22 : 26) * u, inW = cardW - 2 * ip
     var cols = L.tall ? 1 : 2, fg = 10 * u, fw = (inW - (cols - 1) * fg) / cols, fh = (L.tall ? 62 : 58) * u, rows = Math.ceil(T.features.length / cols)
     var sF = T.subtitle ? fit(toks(T.subtitle), inW, 2 * 15 * u * 1.35, 15 * u, 10 * u, 500, FD, 1.35) : null
@@ -2476,7 +2547,7 @@
       c.translate(pl.W / 2, pl.H / 2); c.scale(0.985, 0.985); c.translate(-pl.W / 2, -pl.H / 2)
       c.drawImage(off, 0, 0, pl.W, pl.H); c.restore()
     }
-    c.fillStyle = A(BG, 0.62 * alpha); c.fillRect(0, 0, pl.W, pl.H)
+    c.fillStyle = A(BG, (pl.cfg.editorial ? 0.92 : 0.62) * alpha); c.fillRect(0, 0, pl.W, pl.H)
   }
 
   /* ---------- one frame ---------- */
@@ -2497,15 +2568,19 @@
     circ(cx, cy, w * 0.44); stroke(A(pa.b, 0.3), 1.4 * u)
     circ(cx, cy, w * 0.49); stroke(A(pa.a, 0.22), u)
     c.restore()
-    if (cfg.mode === 'explainer') {
+    var MODE_ICON = { ranking: 'coppa', list: 'documento', news: 'megafono' }
+    {
       var scale = w * (0.92 + 0.04 * ease(prog(lt, 0, 3)))
-      sceneBox(pl, 0, lt + 1, 5, cx - scale / 2, cy - scale / 2, scale, 0.98)
+      var ch = cfg.chapters[0], hero = cfg.mode !== 'explainer' ? iconsFor(I.title, 1)[0] || { id: MODE_ICON[cfg.mode] || 'grafico' } : ch && ch.scene === 'icone' && (iconsFor(I.title, 1)[0] || ch.icons[0])
+      // one large subject on the cover, so it is not the first chapter seen early
+      sceneBox(hero ? { cfg: { chapters: [{ scene: 'icone' }] }, shots: [{ icons: [{ id: hero.id, label: '' }], layout: 'eroe', style: ch.style }] } : pl,
+        0, lt + 1, 5, cx - scale / 2, cy - scale / 2, scale, 0.98)
     }
     var shade = L.wide ? c.createLinearGradient(x, 0, ax + w * 0.35, 0) : c.createLinearGradient(0, y, 0, ay + w * 0.38)
     shade.addColorStop(0, A(BG, 0.94)); shade.addColorStop(0.7, A(BG, 0.55)); shade.addColorStop(1, A(BG, 0))
     c.fillStyle = shade; c.fillRect(0, L.y0, pl.W, L.y1 - L.y0)
     var label = I.tag || 'IN BREVE'
-    var title = fit(toks(I.title), titleW, room * (L.wide ? 0.5 : 0.34), (L.tall ? 61 : 54) * u, 22 * u, 850, FD, 1.04)
+    var title = fit(toks(I.title), titleW, room * (L.wide ? 0.62 : 0.34), (L.tall ? 61 : L.wide ? 76 : 54) * u, 22 * u, 850, FD, 1.04)
     var sub = I.subtitle || I.description
     var lead = sub ? fit(toks(sub), titleW, room * 0.15, 17 * u, 11 * u, 650, FD, 1.22) : null
     c.fillStyle = pa.a; c.fillRect(x, y, 38 * u, 3 * u)
@@ -2520,22 +2595,28 @@
   function editorialBanner(pl, R, bt) {
     var cfg = pl.cfg, st = chapterAt(pl, bt), ch = cfg.chapters[st.i], u = pl.u, pa = cfg.palette
     var accent = colOf(pa, ch.accent, pa.a), x = R.x + 17 * u, y = R.y + 14 * u, w = R.w - 34 * u
+    var qa = st.pre ? 0 : st.qd * pl.speed
+    var asks = qa && ch.q && st.a < qa, big = pl.cfg.mode === 'explainer' || pl.cfg.mode === 'stat'
+    if (asks && big) return // the question is already large on the scene: the card comes with the answer
+    c.save(); if (qa && big) c.globalAlpha *= ease(prog(st.a, qa, qa + 0.25))
     var bg = grad(mix('#101827', accent, 0.14), '#0a101d', R.x, R.y, R.w, R.h)
     box(R, 12 * u, bg, A('#b2c7df', 0.26), u)
     c.fillStyle = accent; c.fillRect(x, y, 22 * u, 2 * u)
-    setF(750, 11 * u, FM); line(ch.pill, x + 30 * u, y + u, w - 30 * u, mix(accent, '#ffffff', 0.38))
-    var qa = st.pre ? 0 : st.qd * pl.speed, available = R.h - 46 * u
-    var answer = ch.title || plain(ch.html) || ch.speech
-    var inQuestion = ch.q && st.a < qa
-    var copy = inQuestion ? ch.q : answer
-    var extra = !inQuestion && ch.title && plain(ch.html) && plain(ch.html) !== answer ? rich(ch.html) : []
-    var title = fit(toks(copy), w, available * (extra.length ? 0.55 : 0.96), (pl.L.wide ? 23 : 26) * u, 13 * u, 800, FD, 1.13)
-    var slide = st.pre ? { a: 1, dy: 0 } : kin(st.a, inQuestion ? 0 : qa, 9 * u)
+    setF(750, 12.5 * u, FM); line(ch.pill, x + 30 * u, y + u, w - 30 * u, mix(accent, '#ffffff', 0.38))
+    var available = R.h - 46 * u
+    var answer = asks ? ch.q : ch.title || plain(ch.html) || ch.speech
+    var extra = !asks && ch.title && plain(ch.html) && plain(ch.html) !== answer && plain(ch.html) !== ch.caption ? rich(ch.html) : []
+    var tk = toks(answer), step = Math.min(0.11, 0.45 * st.dur * pl.speed / tk.length), t0 = asks ? 0 : qa
+    tk.forEach(function (k, i) { k.al = st.pre ? 1 : ease(prog(st.a, t0 + i * step, t0 + i * step + 0.22)); if ((/\d/.test(k.t) && !(i > 1 && /^[A-ZÀ-Ù]/.test(tk[i - 1].t)) || i && /\d/.test(tk[i - 1].t) && quantityIn(tk[i - 1].t + ' ' + k.t.replace(/[.,;:!?]+$/, '')))) k.col = 'gold' })
+    var title = fit(tk, w, available * (extra.length ? 0.55 : 0.96), (pl.L.wide ? 36 : pl.L.tall ? 38 : 32) * u, 13 * u, 800, FD, 1.13)
+    var slide = st.pre ? { a: 1, dy: 0 } : kin(st.a, t0, 9 * u)
+    var more = extra.length ? fit(extra, w, available - title.h - 8 * u, (pl.L.tall ? 18 : 15) * u, 10 * u, 500, FD, 1.24) : null
+    var ty = y + 14 * u + Math.max(0, available - title.h - (more ? more.h + 9 * u : 0)) / 2 // centred under the pill
     withKin(slide, function () {
-      paint(title, x, y + 14 * u, 'left', '#f8fafc', pa)
-      if (extra.length) paint(fit(extra, w, available - title.h - 8 * u, 15 * u, 10 * u, 500, FD, 1.24),
-        x, y + 23 * u + title.h, 'left', '#d2deed', pa)
+      paint(title, x, ty, 'left', '#f8fafc', pa)
+      if (more) paint(more, x, ty + title.h + 9 * u, 'left', '#d2deed', pa)
     })
+    c.restore()
   }
 
   function draw(ctx, pl, t) {
@@ -2573,7 +2654,29 @@
   /* ---------- zero-token fallback: a reel's script (beats) → explainer config ---------- */
   function isQuestion(s) { return /\?["»”’]?\s*$/.test(String(s || '')) } // only a final "?": "Chi…", "Come…" open plenty of Italian statements
   function isCallToAction(text) {
-    return /^(?:scarica|prova|iscriviti|segui|seguici|scopri|salva|condividi|commenta|prenota|contattaci|visita|scrivici|acquista|ordina|richiedi|partecipa)\b|\blink in bio\b/i.test(str(text))
+    return /^(?:scarica|prova(?:l[oaie])?|iscriviti|segui|seguici|scopri(?:l[oaie])?|salva|condividi|commenta|prenota|contattaci|visita|scrivi(?:ci)?|acquista|ordina(?:l[oaie])?|richiedi|partecipa|passa(?!\s+(?:da\s+\d|un[oa]?\s|il\s))|vieni|venite|assaggia(?:l[oaie])?|chiama(?:ci)?|telefona|clicca|trovaci|registrati|candidati|approfitta(?:ne)?|fissa|tagga|rispondi|ti aspettiamo|vi aspettiamo|ci trovi)(?![\wà-ù])|\blink in bio\b/i.test(str(text))
+  }
+  var LOOSE_END = /\s+(?:e|o|ed|di|da|del|dello|della|dei|delle|degli|dal|dalla|dall|a|al|allo|alla|ai|alle|in|nel|nella|sul|sulla|con|per|tra|fra|che|il|la|lo|l|i|gli|le|un|una|uno|più)$/i
+  /** The button repeats the invitation's own words, whole when they fit. */
+  function ctaButton(text) {
+    var s = str(text).replace(/[.!…]+$/, '')
+    if (s.length <= 28) return s
+    var head = s.split(/[,;:.!?]\s| e (?=[a-zà-ù]+(?:l[oaie]|ci|ti)(?![\wà-ù]))/)[0]
+    while (head.length > 28) head = head.replace(/\s*\S+$/, '')
+    while (LOOSE_END.test(head)) head = head.replace(LOOSE_END, '')
+    return head || 'Scopri di più'
+  }
+  /** What the opening line announces, for the cover's label. */
+  function promoTag(text) {
+    var s = ' ' + str(text) + ' '
+    return /\b(?:offert[ae]|scont[oi]|promo(?:zione)?|saldi)\b/i.test(s) ? 'OFFERTA'
+      : /\b(?:evento|open day|inaugura\w*|apriamo le porte|serata|degustazione|workshop)\b/i.test(s) ? 'EVENTO'
+      : /\b(?:novità|(?:la|il|le|i|gli|nostr[oaie]|una?|è) nuov[oaie]|arriva(?:no)?|è arrivat[oa]|presentiamo|ti presento)(?![\wà-ù])/i.test(s) ? 'NOVITÀ' : ''
+  }
+  /** "Caffè Aurora: la nuova miscela" → "La nuova miscela": the header already shows the brand. */
+  function withoutBrand(text, brand) {
+    var s = str(text), m = s.match(/^([^:–—]{2,40})(?::| [–—-])\s+(\S.*)$/)
+    return m && brand && normalizedWords(m[1]).join(' ') === normalizedWords(brand).join(' ') ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : s
   }
 
   function fromBeats(o) {
@@ -2592,19 +2695,28 @@
       if (isQuestion(text) && mid[i + 1] && !isQuestion(str(mid[i + 1].text))) { q = text; b = mid[++i]; text = str(b.text) }
       var scene = META[b.scene] && b.scene !== 'domanda' ? b.scene : guess(text + ' ' + str(b.visual), str(b.screen), prev), big = numberIn(text)
       prev = scene
-      var ch = { accent: chapters.length % 2 ? 'b' : 'a', pill: COUNTER.explainer + ' ' + (chapters.length + 1), title: str(b.screen, 70) || shortHeadline(text, 70), html: '', speech: (q ? q + ' ' : '') + text, scene: scene }
+      var ch = { accent: chapters.length % 2 ? 'b' : 'a', pill: '', title: str(b.screen, 70) || shortHeadline(text, 70), html: '', speech: (q ? q + ' ' : '') + text, scene: scene }
       if (q) ch.q = q
       if (big) ch.big = big
       chapters.push(ch)
     }
-    var title = str(o.title, 48) || str(bs[0].screen, 48) || shortHeadline(str(bs[0].text), 48)
+    chapters.forEach(function (ch, i) { ch.pill = chapters.length > 1 ? (i + 1) + ' DI ' + chapters.length : 'IL PUNTO' })
+    var title = str(o.title, 48) || str(bs[0].screen, 48) || shortHeadline(withoutBrand(bs[0].text, name), 48)
+    var promo = promoTag(title + ' ' + str(bs[0].text))
+    // The recap brings back the most concrete chapter (one with a figure, else the first), not the one just heard.
+    var key = chapters.filter(function (ch) { return ch.big })[0] || chapters[0]
+    var recap = chapters.length > 1 ? key.title.replace(/[.!?…]+$/, '') : ''
+    var provocation = closing ? { line1: promo ? 'In due parole' : 'In sintesi', line2: esc(cut(str(closing.text), 150)), speech: str(closing.text) }
+      : recap ? { recap: true, line1: esc(title), line2: esc(recap), speech: 'In breve: ' + title.replace(/[.!?…:]+$/, '') + '.' }
+      : { line1: 'In sintesi', line2: esc(key.title), speech: 'Tutto qui: semplice e diretto.' }
     return validate({
-      format: o.format, palette: o.palette, targetSeconds: 30, editorial: true, mode: 'explainer', brand: { name: name }, headerSubtitle: str(o.title, 90),
-      intro: { tag: 'IN BREVE', title: title, subtitle: hook && str(hook.screen) !== title ? str(hook.screen, 44) : '', description: '', speech: hook ? str(hook.text) : str(bs[0].text).startsWith(title) ? '' : title },
+      format: o.format, palette: o.palette, targetSeconds: Math.min(30, 8 + 4 * chapters.length), editorial: true, mode: 'explainer', brand: { name: name }, headerSubtitle: str(o.title, 90),
+      intro: { tag: promo || 'IN BREVE', title: title, subtitle: hook && str(hook.screen) !== title ? str(hook.screen, 44) : '', description: '', speech: hook ? str(hook.text) : str(bs[0].text).startsWith(title) ? '' : title },
       chapters: chapters,
       disclaimer: /yourv[e€][s$]t/i.test(name) ? undefined : false,
-      provocation: { line1: 'In sintesi', line2: esc(chapters[chapters.length - 1].title), speech: closing ? str(closing.text) : 'Tieni a mente questo passaggio.' },
-      cta: ctaB ? { compact: true, badge: 'PROSSIMO PASSO', button: str(ctaB.screen, 28) || 'Scopri di più', speech: str(ctaB.text) }
+      provocation: provocation,
+      cta: ctaB ? { compact: true, badge: 'PROSSIMO PASSO', button: str(ctaB.screen, 28) || ctaButton(ctaB.text), speech: str(ctaB.text) }
+        : promo ? { compact: true, badge: promo, button: 'Scrivici', speech: 'Vuoi saperne di più? Scrivici.' }
         : { compact: true, badge: 'IN BREVE', button: 'Salva il reel', speech: 'Salva il reel per ritrovarlo.' },
     })
   }
@@ -2628,7 +2740,7 @@
 
   function detailURL(config, kind) {
     var id = obj(obj(config).source).pageId
-    if (!Number.isSafeInteger(id) || id < 1 || (kind !== 'articolo' && kind !== 'newsletter')) return ''
+    if (!Number.isSafeInteger(id) || id < 1 || (kind !== 'articolo' && kind !== 'newsletter' && arr(obj(config).chapters).length > 2)) return ''
     return 'https://it.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exlimit=1&exsentences=10&exsectionformat=plain&format=json&formatversion=2&origin=*&pageids=' + id
   }
 
@@ -2642,26 +2754,97 @@
     return Array.from(new Set(words.filter(function (w) { return (w.length >= 3 || w === 'ai' || w === 'ia') && stop.indexOf(w) < 0 })))
   }
 
-  function shortHeadline(text, limit) {
-    var first = text.replace(/[.!?]+$/, '').split(/[;:] |, (?:che|ma|mentre|dove|perché|in cui) /i)[0]
-    return cut(first, limit)
+  function shortHeadline(text, limit, source) {
+    var whole = text.replace(/[.!]+$/, ''), first = whole.split(/[;:] |, (?:che|ma|mentre|dove|perché|in cui) /i)[0]
+    var s = words(first) < 4 ? whole : first // two words before a colon lose the news
+    if (s.length <= limit) return s
+    // Too long: stop where a phrase ends. Conditions, negations and (outside encyclopedia sources) figures keep the "…", or the meaning would change.
+    if ((source || !/\d/.test(s)) && !/^(?:se|quando)\s|(?:^|\s)(?:non|mai|senza|solo|gratis|scont\S*)(?=\s)/i.test(s)) {
+      var m, best = '', end = /,\s|\s(?=(?:che|in cui|come|secondo|per|con|mediante|attraverso|ovvero|ossia|oppure|quali)\s|[a-zà-ù]+(?:at|ut|it|es|ost|ott)[oaie]\s(?:[a-zà-ù]+mente\s)?(?:(?:a|al|alla|da|dal|dalla|dalle|dai|in|nel|nella|per|con|come)\s|(?:all|dall|nell)['’]))/gi
+      while ((m = end.exec(s)) && m.index <= limit) {
+        var head = s.slice(0, m.index)
+        if (head.length >= limit * 0.3 && words(head) > 3 && !LOOSE_END.test(head) && !/\s(?:tra|fra|sia)\s/i.test(head) &&
+          !/\s(?:è|sono|ha|hanno|viene|vengono|si|not[oaie]|[a-zà-ù]+(?:at|ut|it|ost|ott|ess)[oaie])$/i.test(head) && // a verb left hanging
+          !(m[0].charAt(0) === ',' && /^(?:come|con|oltre|per|nel|nella|in|dopo|durante|secondo)\s/i.test(head))) { best = head; if (!source) break }
+      }
+      if (best) return best
+    }
+    var out = cut(s, limit).replace(/…$/, '')
+    if (out === s) return s
+    while (LOOSE_END.test(out) || /[\s,](?:non|cui|è|sono|si|sia)$/i.test(out)) out = out.replace(/[\s,]+[^\s,]+$/, '')
+    return out + '…'
   }
 
-  function researchedDraft(kind, title, facts, config, brand, seed) {
-    var call = config.source ? 'Leggi la fonte per approfondire.' : 'Quale aspetto vuoi approfondire?'
-    if (!config.source && facts.length > 2 && isCallToAction(facts[facts.length - 1])) {
+  // "L'agopuntura è una terapia nata…" → who: "l'agopuntura", what: "Una terapia nata…". Null when the sentence does not define the title.
+  function definition(fact, title) {
+    var m = /^((?:(?:il|lo|la|i|gli|le|un|uno|una)\s|(?:l|un)['’])?)(.{2,60}?)\s(è|sono)\s((?:(?:il|lo|la|i|gli|le|un|uno|una)\s|(?:l|un)['’]).{12,})$/i.exec(fact)
+    if (!m) return null
+    var who = topicWords(m[2]), of = topicWords(title), shared = who.filter(function (w) { return of.includes(w) }).length
+    if (!shared || shared < Math.min(who.length, of.length)) return null
+    return { ask: m[1] ? (m[3] === 'è' ? 'Cos’è ' : 'Cosa sono ') + m[1].toLowerCase() + m[2] + '?' : '', what: capFirst(m[4]) }
+  }
+  // What people remember: a figure, a record, a use. Plain statements come last.
+  function weight(fact) {
+    return (/\d/.test(fact) ? 2 : 0) + (/(?:^|\s)(?:più|prim[oaie]|unic[oaie]|maggior[ei]?|massim[oaie]|oltre|quasi|simbol[oi])(?=[\s,.])/i.test(fact) ? 2 : 0) +
+      (/(?:^|\s)(?:permett|consent|serv|utilizz|usat|grazie|evit|riduc|aument|protegg)/i.test(fact) ? 1 : 0)
+  }
+
+  // An encyclopedic sentence made sayable: no parentheses or "detto anche …" asides, cut at a clause within `max` words.
+  function sayable(text, max) {
+    var s = String(text || '').replace(/\s*\([^()]{0,300}\)/g, '')
+      .replace(/\s+([,.;:])/g, '$1').replace(/\s+/g, ' ').trim()
+      .replace(/,\s(?:(?:anche|spesso|comunemente|talvolta)\s)?(?:(?:dett|chiamat|conosciut|not|denominat)[oaie]|acronimo|sigla|in sigla)\s[^.;:]{2,160}?,\s(?=(?:è|sono|era|erano|fu|furono)\s)/i, ' ')
+      .replace(/,\s(?:acronimo|sigla|in sigla|abbreviat[oaie])\s[^.;:]{2,160}?,\s(?=[a-zà-ù]+\s)/i, ' ')
+    var w = s.split(' ')
+    if (w.length > max) {
+      var head = w.slice(0, max).join(' ')
+      // Cut at the last clause break that keeps a verb, so the line never ends on a bare subject.
+      var at = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '), head.lastIndexOf(': '), head.lastIndexOf(' e '))
+      var verb = /\s(?:è|sono|era|erano|fu|ha|hanno|si|può|possono|viene|vengono)\s/
+      var good = function (k) { return k > head.length * 0.45 && verb.test(head.slice(0, k) + ' ') }
+      if (!good(at)) at = Math.max.apply(0, [' che ', ' in cui ', ' come ', ' secondo ', ' per ', ' con ', ' da parte ', ' mediante ', ' durante '].map(function (x) { return head.lastIndexOf(x) }))
+      s = good(at) ? head.slice(0, at) : head
+      s = s.replace(/[,;:\s]+$/, '').replace(/\s+(?:e|o|ed|di|da|del|della|dei|delle|degli|a|al|alla|in|nel|nella|con|per|tra|fra|che|il|la|lo|l|i|gli|le|un|una|uno|più)$/i, '')
+    }
+    s = s.replace(/[,;:\s]+$/, '')
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?…]$/.test(s) ? '' : '.') : ''
+  }
+
+  function hashtagsFor(title, brand) {
+    var tag = function (s) { return normalizedWords(s).join('') }
+    var tags = (words(title) <= 3 ? [tag(title)] : topicWords(title).filter(function (w) {
+      return w.length >= 4 && !/^\d|(?:are|ere|ire)$|^(?:nuov[aeio]|ogni|solo|quando|perche)$/.test(w)
+    }).slice(0, 3)).concat(tag(String(brand || '').replace(/€/g, 'e').replace(/\$/g, 's'))) // "Yourv€$t" is #yourvest
+    return Array.from(new Set(tags.filter(function (t) { return t.length >= 3 && t.length <= 30 }))).slice(0, 4).map(function (t) { return '#' + t })
+  }
+
+  function researchedDraft(kind, title, facts, config, brand, seed, question) {
+    var pick = Math.abs(Math.floor(num(seed, 0)))
+    var call = config.source ? ['Salva il post per ritrovarlo quando ti serve.', 'Ti è stato utile? Condividilo con chi ne ha bisogno.', 'Seguici per altri contenuti come questo.'][pick % 3]
+      : ['Vuoi saperne di più? Scrivici in privato.', 'Hai una domanda? Scrivila nei commenti.', 'Mandalo a chi potrebbe averne bisogno.'][pick % 3]
+    var ownCall = !config.source && facts.length > 2 && isCallToAction(facts[facts.length - 1])
+    if (ownCall) {
       call = facts[facts.length - 1]
       facts = facts.slice(0, -1)
     }
-    var body = facts.slice(0, 3).join('\n\n'), slides, posts
-    var script = [], topics = [title, title + ' in breve', title + ': cosa sapere']
+    var slides, posts, script = [], topics = [isQuestion(question) ? question : title + ': cosa sapere', title + ' in parole semplici', title + ' in breve']
     // Keep the definition first, vary the angle without shuffling dependent sentences.
-    if (!config.source && kind !== 'reel' && kind !== 'storia' && facts.length > 1 && shortHeadline(facts[0], 70) === title && facts[0].length <= 70) {
-      facts = facts.slice(1)
-      body = facts.slice(0, 3).join('\n\n')
+    var all = facts, alt = ''
+    if (!config.source && facts.length > 1 && shortHeadline(withoutBrand(facts[0], brand), 70) === title && facts[0].length <= 90) facts = facts.slice(1)
+    if (!config.source) { // other openings, made only of what the person wrote
+      alt = shortHeadline(facts.filter(function (x) { return /\d/.test(x) })[0] || facts[facts.length > 1 ? 1 : 0], 70)
+      var base = title.replace(/\?+$/, '')
+      topics = [title, alt !== title ? alt : base + ': ecco i dettagli', base + (facts.length > 2 ? ': ' + facts.length + ' cose da sapere' : ', in breve')]
     }
     var variant = Math.abs(Math.floor(num(seed, 0))) % topics.length
     var titles = topics.slice(variant).concat(topics.slice(0, variant))
+    if (alt && alt !== title && titles[0] === alt) facts = all.filter(function (x) { return shortHeadline(x, 70) !== alt }) // the news goes back into the text
+    // A person's own lines all stay in the post, as a list when they are short; from a source, the first three are enough.
+    var short = facts.length > 2 && facts.every(function (x) { return x.length <= 90 })
+    var body = config.source ? facts.slice(0, 3).join('\n\n')
+      : short ? facts.map(function (x) { return '• ' + x.replace(/[.;]$/, '') }).join('\n') : facts.slice(0, 8).join('\n\n')
+    // An encyclopedia sentence is too long for a slide; the person's own lines are never cut.
+    var brief = function (max) { return config.source ? facts.map(function (x) { return sayable(x, max) }).filter(Boolean) : facts }
     switch (kind) {
       case 'articolo': {
         var sections = [facts[0]]
@@ -2683,16 +2866,17 @@
         call = ''
         break
       case 'caption':
-        body = facts[0]
+        if (!config.source) break // the person's own lines, all of them
+        body = sayable(facts[0], 30)
         if (facts[1] && words(body) < 25 && words(body + ' ' + facts[1]) <= 60) body += ' ' + facts[1]
         break
       case 'carosello':
-        slides = [titles[0]].concat(facts.slice(0, 5), [call])
+        slides = [titles[0]].concat(brief(26).slice(0, 5), [call])
         call = ''
         break
       case 'thread':
         posts = [titles[0]]
-        facts.slice(0, 5).forEach(function (fact) {
+        brief(30).slice(0, 5).forEach(function (fact) {
           if (fact.length <= 240) posts.push(fact)
           else {
             while (fact.length > 240) {
@@ -2707,9 +2891,9 @@
         break
       case 'storia':
         script = [{ label: 'HOOK', seconds: 4, text: titles[0] }]
-          .concat(facts.slice(0, 3).map(function (text) {
+          .concat(brief(20).filter(function (x) { return x !== titles[0] }).slice(0, 3).map(function (text) {
             return { label: 'VALORE', seconds: Math.max(5, Math.ceil(words(text) / 2.7)), text: text }
-          }), [{ label: 'CTA', seconds: 5, text: 'Quale dettaglio vuoi approfondire? Scrivilo nel box domande.' }])
+          }), [{ label: 'CTA', seconds: 5, text: ownCall ? call : 'Hai una domanda? Scrivila nel box qui sotto.' }])
         call = ''
         break
       case 'reel': {
@@ -2723,7 +2907,8 @@
         break
       }
     }
-    return { titles: titles, body: body, slides: slides, posts: posts, script: script, cta: call, hashtags: [] }
+    var tags = kind === 'articolo' || kind === 'newsletter' || kind === 'thread' ? [] : hashtagsFor(title, brand)
+    return { titles: titles, body: body, slides: slides, posts: posts, script: script, cta: call, hashtags: tags }
   }
 
   function fromBrief(topic, opts) {
@@ -2731,9 +2916,17 @@
     var lines = briefLines(topic, opts.kind === 'articolo' || opts.kind === 'newsletter' ? 40 : 8)
     if (!lines.length) {
       if (String(topic || '').length > 180) throw new Error('Dividi il brief in più righe oppure inserisci un argomento breve.')
+      // a finance reel: the knowledge base explains it better than the first lines of an encyclopedia entry
+      if ((opts.kind || 'reel') === 'reel' && /yourv[e€][s$]t/i.test(str(obj(opts.brand).name)) && pickTopic(topic)) {
+        var kb = fromTopic(topic, opts), k = kb.config
+        kb.config = validate(Object.assign({}, k, opts.palette ? { palette: opts.palette } : {}, DATA[k.mode] ? {} : { // about 30 seconds, same look as the other reels
+          editorial: true, chapters: k.mode === 'explainer' ? k.chapters.slice(0, 3) : k.chapters, cta: Object.assign({}, k.cta, { compact: true, features: [], subtitle: '' }),
+        }))
+        return { config: kb.config, draft: kb.draft, facts: kb.config.chapters.map(function (ch) { return ch.speech }) }
+      }
       return null
     }
-    var title = shortHeadline(lines[0], 70)
+    var title = shortHeadline(withoutBrand(lines[0], str(obj(opts.brand).name, 28)), 70)
     var config = fromBeats(Object.assign({}, opts, {
       title: title, beats: lines.slice(0, 8).map(function (text) { return { text: text } })
     }))
@@ -2745,12 +2938,15 @@
   function fromResearch(topic, response, opts) {
     if (obj(response).error) throw new Error('Wikipedia non ha completato la ricerca. Riprova tra poco.')
     opts = obj(opts)
-    var terms = topicWords(topic), pages = arr(obj(obj(response).query).pages).map(obj)
+    var stems = function (v) { return topicWords(v).map(function (w) { return w.length > 3 ? w.replace(/[aeio]$/, '') : w }) }
+    var terms = stems(topic), pages = arr(obj(obj(response).query).pages).map(obj)
     var candidates = pages.map(function (p) {
-      var title = str(p.title, 150), titleWords = topicWords(title), extract = str(p.extract, 4500)
-      var hits = terms.filter(function (w) { return titleWords.includes(w) }).length
+      var title = str(p.title, 150), titleWords = stems(title), extract = str(p.extract, 4500)
+      var acronym = 0, hits = terms.filter(function (w) { return titleWords.includes(w) }).length
+      // "ETF" → "Exchange-traded fund, in sigla ETF"
+      if (!hits && terms.length === 1 && new RegExp('(?:sigla|acronimo|abbreviat[oa]|dett[oa])\\s(?:in\\s|anche\\s|di\\s)*' + terms[0] + '(?![a-z])', 'i').test(extract.slice(0, 250))) hits = 1, acronym = 1
       if (!Number.isSafeInteger(p.pageid) || p.pageid < 1 || !hits || Object.prototype.hasOwnProperty.call(obj(p.pageprops), 'disambiguation')) return null
-      var coverage = topicWords(extract + ' ' + title)
+      var coverage = stems(extract + ' ' + title)
       if (terms.filter(function (w) { return coverage.includes(w) }).length < Math.max(1, Math.ceil(terms.length * 0.5))) return null
       var prose = String(p.extract || '').slice(0, 4500).split(/\n+/).filter(function (part) {
         return /[.!?]/.test(part) && !/^\s*(?:=|[*•])/u.test(part)
@@ -2758,70 +2954,81 @@
       // Wikipedia pronunciation and transliteration notes contain sentence breaks (e.g. "lett.").
       // Strip only these notes before splitting, keeping contextual facts such as dates.
       prose = prose.replace(/\s*\((?:AFI\b|IPA\b|pronuncia\b|lett\.|traslitterazione\b)[^()]{0,300}\)/gi, '')
+      prose = prose.replace(/(^|[\s(])(St|Dr|Prof|Sig|ca|cfr|es|[A-Z])\.(?=\s\S)/g, '$1$2\u2024') // "St. John" is not the end of a sentence
       var sentences = prose.replace(/\s+/g, ' ').match(/[^.!?]*(?:[.!?](?!\s|$)[^.!?]*)*[.!?](?=\s|$)/g) || []
-      var unique = Array.from(new Set(sentences.map(function (x) { return x.trim() }).filter(function (x) {
-        return x.length >= 32 && x.length <= 310 && !/^(?:[.!?]|[a-zà-ù]\s)/.test(x)
+      var unique = Array.from(new Set(sentences.map(function (x) { return x.replace(/\u2024/g, '.').trim() }).filter(function (x, i) {
+        return x.length >= 32 && x.length <= (i ? 310 : 600) && // the first sentence is the definition, long or not
+           !/^(?:[.!?]|[a-zà-ù]+[\s)])/.test(x) // a lowercase word first is the tail of a broken sentence
       })))
-      if (unique.length < 2) return null
+      if (!unique.length) return null
       var exact = terms.join(' ') === titleWords.join(' ')
       var scored = unique.map(function (fact) {
-        var inFact = topicWords(fact)
-        var phrase = (' ' + normalizedWords(fact).join(' ') + ' ').includes(' ' + terms.join(' ') + ' ')
+        var inFact = stems(fact)
+        var phrase = (' ' + normalizedWords(fact).join(' ') + ' ').includes(' ' + topicWords(topic).join(' ') + ' ')
         return { text: fact, hits: terms.filter(function (w) { return inFact.includes(w) }).length, phrase: phrase }
       }).sort(function (a, b) { return b.hits - a.hits || Number(b.phrase) - Number(a.phrase) })
       var titleComplete = hits === terms.length
       if (!titleComplete && scored[0].hits < Math.ceil(terms.length * 0.67)) return null
       var facts = (titleComplete ? unique : scored.map(function (f) { return f.text })).slice(0, opts.kind === 'articolo' ? 16 : 8)
       return { title: title, id: p.pageid, facts: facts, titleComplete: titleComplete,
-        rank: (exact ? 10 : 0) + hits / terms.length * 5 + scored[0].hits / terms.length * 2 + hits / titleWords.length - num(p.index, 1) * 0.05 }
+        rank: (exact ? 10 : 0) + acronym + hits / terms.length * 5 + scored[0].hits / terms.length * 2 + hits / titleWords.length - num(p.index, 1) * 0.3 - (num(p.index, 1) > 1 && /\sè (?:un|una) (?:comune|località|frazione|film|album|singolo|romanzo|serie)\s/.test(extract.slice(0, 200)) ? 12 : 0) } // "carbonara" is the dish, not the film or the village
     }).filter(Boolean).sort(function (a, b) { return b.rank - a.rank })
     var source = candidates[0]
-    if (!source) throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Prova un argomento più preciso o parti da un copione.')
+    if (!source) throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Prova con una o due parole semplici, o parti da un copione.')
     var brand = str(obj(opts.brand).name, 28) || 'Studio'
     var subject = str(topic, 48) || source.title
     var title = source.titleComplete ? source.title : subject.charAt(0).toUpperCase() + subject.slice(1)
-    var reelFacts = [], budget = 56
-    var spokenFacts = source.facts.map(function (fact) {
-      // Remove asides that break spoken cadence. Keep the lead clause and its factual qualifiers.
-      return fact.replace(/\s*\((?:pronuncia|in inglese|in italiano|AFI|IPA|lett\.)[^()]{1,100}\)\s*/gi, ' ').replace(/\s+([,.;:])/g, '$1').replace(/\s+/g, ' ').trim()
+    var picked = [], budget = 56
+    var spokenFacts = source.facts.map(function (fact, i) {
+      // Remove asides that break spoken cadence; only the lead (always used) is cut at a clause.
+      return sayable(fact, i ? 999 : 28)
     })
-    spokenFacts.forEach(function (fact, i) {
+    var leans = /^(?:(?:il|la|i|le|lo|gli)\s)?(?:loro|su[oae]|suoi|quest[oaie]|quell[oaie]|tal[ei]|ess[oaie]|ciò|infatti|inoltre|\S+ inoltre|tuttavia|però|[a-zà-ù]+(?:at|ut)[oaie]\s(?:da|dal|dalla|nel|nella))\s/i
+    var clipped = function (fact, i) { return (i > 0 || !source.titleComplete) && (/^(?:se|oltre|nonostante)\s/i.test(fact) || /…$/.test(shortHeadline(fact, 70, true))) }
+    var order = spokenFacts.map(function (_, i) { return i }).sort(function (a, b) { return a && b ? weight(spokenFacts[b]) - weight(spokenFacts[a]) || a - b : a - b })
+    ;[false, true].forEach(function (lax) { order.forEach(function (i) {
+      var fact = spokenFacts[i] // sentences whose headline would be cut only when nothing better is left
+      if (lax ? picked.length > 1 || !clipped(fact, i) : clipped(fact, i)) return
+      if (leans.test(fact) && !(source.titleComplete && picked.some(function (f) { return f.i === i - 1 }))) return
       var text = fact.replace(/^(?:Inoltre|Infatti),?\s+/i, '')
       text = text.charAt(0).toUpperCase() + text.slice(1)
       var count = words(text), terms = topicWords(text)
-      var repeat = reelFacts.some(function (previous) {
-        var old = topicWords(previous)
+      var repeat = picked.some(function (previous) {
+        var old = topicWords(previous.text)
         return old.filter(function (w) { return terms.includes(w) }).length >= 0.72 * Math.min(old.length, terms.length)
       })
-      if (i === 0 || count <= Math.min(20, budget) && !repeat && reelFacts.length < 3) {
-        reelFacts.push(text)
+      if (!picked.length || count <= Math.min(22, budget) && !repeat && picked.length < 3) {
+        picked.push({ i: i, text: text })
         budget -= count
       }
-    })
+    }) })
+    var reelFacts = picked.sort(function (a, b) { return a.i - b.i }).map(function (f) { return f.text })
     if (reelFacts.length === 1) {
-      var second = spokenFacts.slice(1).filter(function (fact) { return fact !== reelFacts[0] && words(fact) <= budget + 4 })
+      var second = spokenFacts.slice(1).map(function (fact) { return sayable(fact, 20) }).filter(function (fact) { return fact !== reelFacts[0] && words(fact) <= budget + 4 })
         .sort(function (a, b) { return words(a) - words(b) })[0]
       if (second) reelFacts.push(second)
     }
     var previous
-    var labels = ['Come funziona', 'Il dettaglio', 'Cosa cambia']
-    var question = title.replace(/[.!?]+$/, '') + (opts.seed % 2 ? ': qual è il dettaglio da ricordare?' : ': che cosa sappiamo?')
+    var labels = ['Cos’è', 'Il dettaglio', 'Da sapere']
+    var plainTitle = title.replace(/[.!?]+$/, '')
+    var def = definition(reelFacts[0], title), ownWords = str(topic, 80)
+    var question = isQuestion(ownWords) ? capFirst(ownWords) : def && def.ask && !(opts.seed % 2) ? def.ask : plainTitle + (opts.seed % 2 ? ': cosa c’è da sapere.' : ', in 30 secondi.')
     var config = validate({
-      format: opts.format, mode: 'explainer', brand: { name: brand }, palette: opts.palette, targetSeconds: 30, editorial: true,
+      format: opts.format, mode: 'explainer', brand: { name: brand }, palette: opts.palette, targetSeconds: Math.min(30, 12 + 6 * reelFacts.length), editorial: true,
       source: { pageId: source.id, title: source.title }, headerSubtitle: title,
       intro: { title: title, subtitle: 'Spiegato in 30 secondi', tag: 'IN BREVE', speech: question },
       chapters: reelFacts.map(function (text, i) {
         var scene = guess(title + ' ' + text, '', previous)
         previous = scene
-        var headline = shortHeadline(text, 70)
+        var headline = shortHeadline((!i && def ? def.what : text).replace(/^Ess[oaie]\s+(\S)/, function (_, x) { return x.toUpperCase() }), 70, true)
         return { title: headline,
           speech: text, scene: scene, pill: labels[i], accent: i % 2 ? 'b' : 'a' }
       }),
-      provocation: { line1: 'Da ricordare', line2: esc(cut(reelFacts[0].replace(/[.]$/, ''), 96)), speech: 'Questo è il punto da ricordare.' },
+      provocation: { recap: true, line1: 'Da ricordare', line2: esc(shortHeadline(reelFacts[0], 96, true)), speech: reelFacts.length > 1 ? 'Ecco i punti da ricordare.' : 'Ecco il punto da ricordare.' },
       cta: { compact: true, badge: 'FONTE · WIKIPEDIA', subtitle: source.title, button: 'Salva il reel', speech: 'Salva il reel per ritrovarlo.' },
       disclaimer: /yourv[e€][s$]t/i.test(brand) ? undefined : false,
     })
-    var draft = researchedDraft(opts.kind || 'reel', title, source.facts, config, brand, opts.seed)
+    var draft = researchedDraft(opts.kind || 'reel', title, source.facts, config, brand, opts.seed, question)
     draft.sourceURL = 'https://it.wikipedia.org/?curid=' + source.id
     return { config: config, facts: source.facts, draft: draft }
   }
@@ -2832,11 +3039,21 @@
       var c = obj(chapter)
       return str(c.speech) || str(c.html) || str(c.text)
     })) throw new Error('La regia è incompleta: servono un titolo e almeno una scena con contenuto.')
-    var verified = evidence ? validate(evidence) : {}, intro = obj(value.intro), cta = obj(value.cta)
+    var verified = evidence ? validate(evidence) : {}, intro = obj(value.intro), cta = obj(value.cta), prov = obj(value.provocation), prevLay = ''
+    var chapters = arr(value.chapters).map(obj).filter(function (ch) { return str(ch.title) || str(ch.speech) || str(ch.html) || str(ch.text) || str(ch.caption) }).map(function (ch) {
+      ch = Object.assign({}, ch)
+      if (ch.layout && ch.layout === prevLay) delete ch.layout // same composition twice: the engine picks another
+      prevLay = ch.layout || ''
+      if (ch.html && norm(str(ch.title)).indexOf(norm(plain(ch.html))) === 0) delete ch.html // the title is not said twice
+      return ch
+    })
+    if (!DATA[value.mode] && value.mode !== 'ranking') chapters = chapters.slice(0, 5) // about 30 seconds
     return validate(Object.assign({}, value, {
       source: verified.source,
       editorial: true,
-      targetSeconds: verified.targetSeconds || 30,
+      targetSeconds: verified.targetSeconds || Math.min(30, 12 + 4 * chapters.length),
+      chapters: chapters,
+      provocation: str(prov.line1) || str(prov.line2) ? prov : { recap: true, line1: esc(str(intro.title)), speech: 'In breve: ' + str(intro.title) + '.' },
       intro: Object.assign({}, intro, { speech: str(intro.speech) || str(intro.description) || str(intro.title) }),
       cta: Object.assign({}, cta, { compact: cta.compact === true || arr(cta.features).length < 4 })
     }))
@@ -3105,7 +3322,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
         ['Due fondi diversi bastano?', 'Non sempre: possono sovrapporsi.', 'Fondi diversi possono contenere {a:gli stessi titoli}: conta il totale, non il numero di fondi.', 'app']],
       r: [['Sai quanto pesa', 'il tuo titolo {g:più grande}?'], ['Pensi di essere diversificato.', 'Ma hai mai visto {g:il totale}?']],
       t: ['#diversificazione', '#portafoglio', '#investire'] },
-    { id: 'minusvalenze', n: 'minusvalenze e zainetto fiscale', k: ['minusvalen', 'zainetto fiscale', 'zainetto', 'compensare perdite', 'perdite fiscali', 'plusvalen'], m: 'news', s: 'FISCO • MINUSVALENZE', tax: 1,
+    { id: 'minusvalenze', n: 'minusvalenze e zainetto fiscale', k: ['minusvalen', 'zainetto fiscale', 'zainetto', 'compensare perdite', 'perdite fiscali', 'plusvalen'], m: 'explainer', s: 'FISCO • MINUSVALENZE', tax: 1,
       v: ['MINUSVALENZE IN SCADENZA', 'LO ZAINETTO FISCALE', 'LE PERDITE CHE VALGONO'],
       h: ['Le tue perdite possono farti risparmiare tasse. Ma scadono.', 'Zainetto fiscale: le minusvalenze non durano per sempre.', 'Hai perso su un titolo? Quella perdita ha una scadenza.'],
       p: [['Cosa sono le minusvalenze?', 'Perdite realizzate vendendo.', 'Nascono quando vendi {a:sotto il prezzo di carico}.', 'minusvalenze'],
@@ -3337,6 +3554,17 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
         ['Battere l’indice è facile?', 'No: quasi nessuno ci riesce a lungo.', 'Su 15 anni oltre l’{g:85%} dei fondi azionari attivi USA ha fatto peggio del suo indice.', 'tempo', '85%']],
       r: [['Scegli i titoli', 'con {g:un metodo} o con l’istinto?']],
       t: ['#azioni', '#ETF', '#investire'] },
+    { id: 'mutuo', n: 'mutuo per la casa', k: ['mutuo', 'mutui', 'ipotec', 'tasso fisso', 'tasso variabile', 'surroga', 'taeg', 'euribor'], m: 'explainer', s: 'CASA • MUTUO',
+      d: 'Esempio ipotetico a scopo illustrativo. Informazione generale, non consulenza.',
+      v: ['IL MUTUO, SPIEGATO', 'MUTUO: I CONTI VERI', 'QUANTO COSTA UN MUTUO'],
+      h: ['La rata del mutuo non dice quanto paghi davvero.', 'Mutuo: tre cose da capire prima di firmare.', 'Fisso o variabile? Prima guarda un altro numero.'],
+      p: [['Cos’è un mutuo ipotecario?', 'Un prestito con la casa come garanzia.', 'La banca presta di solito {a:fino all’80%} del valore e mette un’{g:ipoteca} sull’immobile.', 'protezione', '80%'],
+        ['Quanto costa davvero?', 'Guarda il TAEG, non solo il tasso.', 'Il TAEG somma al tasso anche {g:le spese obbligatorie}: è il numero per confrontare due offerte.', 'commissioni'],
+        ['Che cosa cambia tra i tassi?', 'Rata fissa o variabile.', 'Col fisso la rata {a:resta uguale}; col variabile {b:segue l’Euribor}, in su e in giù.', 'confronto'],
+        ['E se trovi di meglio?', 'Puoi spostarlo con la surroga.', 'Passi a un’altra banca {b:senza spese} per te: il debito resta, cambiano le condizioni.', 'obiettivo']],
+      x: 'Esempio ipotetico: 150.000 € in 25 anni al 3,5% fisso sono circa 751 € al mese. In tutto restituisci circa 225.300 €, di cui 75.300 € di interessi.',
+      r: [['Conosci la tua rata.', 'E {g:quanti interessi} paghi in tutto?'], ['Due mutui con la stessa rata', 'possono avere {g:costi diversi}.']],
+      t: ['#mutuo', '#casa', '#tassi'] },
     { id: 'mattone', n: 'investire nel mattone', k: ['mattone', 'immobil', 'seconda casa', 'comprare casa', 'investire casa', 'prezzi case', 'prezzo al metro', 'metro quadro'], m: 'explainer', s: 'IMMOBILIARE • CONTI',
       d: 'Esempio ipotetico a scopo illustrativo. Informazione generale, non consulenza.',
       v: ['IL MATTONE IN NUMERI', 'CASA: QUANTO RENDE?', 'MATTONE, CONTI VERI'],
@@ -3827,7 +4055,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     var TOPICS = [
       ['differenza tra TER 0,15% e 1,5%', 'ter', 'race'], ['ETF a distribuzione o accumulo', 'distacc', 'explainer'], ['5 errori da evitare quando investi', 'errori', 'list'],
       ['interese conposto', 'composto', 'growth'], ['diferenza tra etf a distribuzzione e acumulo', 'distacc', 'explainer'], ['PAC da 300 euro al mese per 25 anni', 'pac', 'growth'],
-      ['inflazzione e soldi fermi sul conto', 'inflazione', 'stat'], ['minusvalenze in scadenza', 'minusvalenze', 'news'], ['tassazione titoli di stato 12,5%', null, null],
+      ['inflazzione e soldi fermi sul conto', 'inflazione', 'stat'], ['mutuo ipotecario', 'mutuo', 'explainer'], ['minusvalenze in scadenza', 'minusvalenze', 'explainer'], ['tassazione titoli di stato 12,5%', null, null],
       ['fondo pensione o TFR in azienda', 'previdenza', 'explainer'], ['bitcoin conviene?', 'cripto', 'list'], ['3 consigli per il fondo emergenze', 'emergenza', 'list'],
       ['come fare il pane in casa', null, 'list'], ['la storia del jazz', null, 'explainer'], ['Milan contro Inter', null, 'explainer'], ['rendimento 4% vs 7% in 30 anni', null, 'race'],
       ['10.000 euro al 5% per 15 anni', null, 'growth'], ['il 26% di tasse sui guadagni', 'tassazione', 'explainer'], ['oro bene rifugio', 'oro', 'explainer'],
