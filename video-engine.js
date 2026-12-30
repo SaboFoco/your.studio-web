@@ -1620,6 +1620,7 @@
       subtitle: str(i0.subtitle, 44), description: str(i0.description, 170),
       playLabel: str(i0.playLabel, 22).toUpperCase() || 'GUARDA ORA', speech: spoken(i0.speech, 220),
     }
+    if (ICONS[i0.icon]) intro.icon = i0.icon // the cover's subject, when the title alone would not suggest it
 
     var out = { version: 2, format: format, mode: mode, sector: str(c0.sector, 36).toUpperCase(), brand: { name: name, qrSeed: str(b0.qrSeed, 60) || slugOf(name), bonusText: str(b0.bonusText, 70) } }
     var source = obj(c0.source)
@@ -2571,7 +2572,7 @@
     var MODE_ICON = { ranking: 'coppa', list: 'documento', news: 'megafono' }
     {
       var scale = w * (0.92 + 0.04 * ease(prog(lt, 0, 3)))
-      var ch = cfg.chapters[0], hero = cfg.mode !== 'explainer' ? iconsFor(I.title, 1)[0] || { id: MODE_ICON[cfg.mode] || 'grafico' } : ch && ch.scene === 'icone' && (iconsFor(I.title, 1)[0] || ch.icons[0])
+      var ch = cfg.chapters[0], hero = I.icon ? { id: I.icon } : cfg.mode !== 'explainer' ? iconsFor(I.title, 1)[0] || { id: MODE_ICON[cfg.mode] || 'grafico' } : ch && ch.scene === 'icone' && (iconsFor(I.title, 1)[0] || ch.icons[0])
       // one large subject on the cover, so it is not the first chapter seen early
       sceneBox(hero ? { cfg: { chapters: [{ scene: 'icone' }] }, shots: [{ icons: [{ id: hero.id, label: '' }], layout: 'eroe', style: ch.style }] } : pl,
         0, lt + 1, 5, cx - scale / 2, cy - scale / 2, scale, 0.98)
@@ -2582,7 +2583,7 @@
     var label = I.tag || 'IN BREVE'
     var title = fit(toks(I.title), titleW, room * (L.wide ? 0.62 : 0.34), (L.tall ? 61 : L.wide ? 76 : 54) * u, 22 * u, 850, FD, 1.04)
     var sub = I.subtitle || I.description
-    var lead = sub ? fit(toks(sub), titleW, room * 0.15, 17 * u, 11 * u, 650, FD, 1.22) : null
+    var lead = sub ? fit(toks(sub), titleW, room * 0.17, (L.tall ? 25 : 19) * u, 11 * u, 650, FD, 1.2) : null
     c.fillStyle = pa.a; c.fillRect(x, y, 38 * u, 3 * u)
     setF(750, 11.5 * u, FM); line(label, x + 47 * u, y + 1 * u, titleW - 47 * u, mix(pa.a, '#ffffff', 0.48))
     withKin(kin(lt + 0.5, 0.08, 12 * u), function () { paint(title, x, y + 16 * u, 'left', '#f8fafc', pa) })
@@ -2610,7 +2611,7 @@
     tk.forEach(function (k, i) { k.al = st.pre ? 1 : ease(prog(st.a, t0 + i * step, t0 + i * step + 0.22)); if ((/\d/.test(k.t) && !(i > 1 && /^[A-ZÀ-Ù]/.test(tk[i - 1].t)) || i && /\d/.test(tk[i - 1].t) && quantityIn(tk[i - 1].t + ' ' + k.t.replace(/[.,;:!?]+$/, '')))) k.col = 'gold' })
     var title = fit(tk, w, available * (extra.length ? 0.55 : 0.96), (pl.L.wide ? 36 : pl.L.tall ? 38 : 32) * u, 13 * u, 800, FD, 1.13)
     var slide = st.pre ? { a: 1, dy: 0 } : kin(st.a, t0, 9 * u)
-    var more = extra.length ? fit(extra, w, available - title.h - 8 * u, (pl.L.tall ? 18 : 15) * u, 10 * u, 500, FD, 1.24) : null
+    var more = extra.length ? fit(extra, w, available - title.h - 8 * u, (pl.L.tall ? 22 : 16) * u, 10 * u, 500, FD, 1.24) : null
     var ty = y + 14 * u + Math.max(0, available - title.h - (more ? more.h + 9 * u : 0)) / 2 // centred under the pill
     withKin(slide, function () {
       paint(title, x, ty, 'left', '#f8fafc', pa)
@@ -2924,7 +2925,8 @@
         }))
         return { config: kb.config, draft: kb.draft, facts: kb.config.chapters.map(function (ch) { return ch.speech }) }
       }
-      return null
+      var guide = /yourv[e€][s$]t/i.test(str(obj(opts.brand).name)) ? null : pickGuide(topic) // everyday businesses: ready advice, no network
+      return guide && fromGuide(guide, topic, opts)
     }
     var title = shortHeadline(withoutBrand(lines[0], str(obj(opts.brand).name, 28)), 70)
     var config = fromBeats(Object.assign({}, opts, {
@@ -2974,7 +2976,7 @@
         rank: (exact ? 10 : 0) + acronym + hits / terms.length * 5 + scored[0].hits / terms.length * 2 + hits / titleWords.length - num(p.index, 1) * 0.3 - (num(p.index, 1) > 1 && /\sè (?:un|una) (?:comune|località|frazione|film|album|singolo|romanzo|serie)\s/.test(extract.slice(0, 200)) ? 12 : 0) } // "carbonara" is the dish, not the film or the village
     }).filter(Boolean).sort(function (a, b) { return b.rank - a.rank })
     var source = candidates[0]
-    if (!source) throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Prova con una o due parole semplici, o parti da un copione.')
+    if (!source) throw new Error('Non ho trovato una fonte pertinente e abbastanza completa. Scrivi il titolo e, sotto, due o tre cose vere sulla tua attività, una per riga: le trasformo in un contenuto.')
     var brand = str(obj(opts.brand).name, 28) || 'Studio'
     var subject = str(topic, 48) || source.title
     var title = source.titleComplete ? source.title : subject.charAt(0).toUpperCase() + subject.slice(1)
@@ -3271,7 +3273,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       h: ['ETF a distribuzione o ad accumulo: la differenza in 30 secondi.', 'Stesso ETF, due versioni: cambia tutto sui dividendi.', 'I dividendi del tuo ETF: li incassi o lavorano per te?'],
       p: [['Distribuzione o accumulo: cosa cambia?', 'Cambia dove finiscono i dividendi.', 'Stesso indice, due versioni: o {a:li incassi}, o {b:restano nel fondo}.', 'confronto'],
         ['Cosa fa un ETF a distribuzione?', 'Ti versa i dividendi sul conto.', 'A {a:distribuzione} li incassi periodicamente e paghi subito il {g:26%} su ciò che ricevi.', 'distribuzione', '26%'],
-        ['E uno ad accumulo?', 'Reinveste i dividendi da solo.', 'Ad {b:accumulo} restano nel fondo: le tasse le paghi {g:solo quando vendi}, sul guadagno.', 'accumulo'],
+        ['E uno ad accumulo?', 'Reinveste i dividendi da solo.', 'Ad {b:accumulo} restano nel fondo: le tasse le paghi {g:solo alla vendita}, sul guadagno.', 'accumulo'],
         ['Perché nel tempo pesa?', 'Per l’interesse composto.', 'Reinvestire significa che {g:i dividendi producono altri rendimenti}, e le tasse arrivano dopo.', 'interesse'],
         ['A cosa serve l’uno e a cosa l’altro?', 'Rendita oggi o crescita domani.', 'La {a:distribuzione} dà un’entrata periodica; l’{b:accumulo} fa crescere il capitale e rimanda le tasse.', 'obiettivo']],
       x: 'Un ETF a distribuzione ti versa i proventi, già tassati; la versione ad accumulo li reinveste e rimanda le tasse alla vendita.',
@@ -3288,7 +3290,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       t: ['#TER', '#ETF', '#costi'] },
     { id: 'composto', n: 'interesse composto', k: ['interesse composto', 'compost', 'palla di neve', 'capitalizzazione', 'interessi sugli interessi'], m: 'growth', calc: 'comp', s: 'INTERESSE COMPOSTO • ESEMPIO',
       v: ['L’INTERESSE COMPOSTO', 'LA PALLA DI NEVE', 'IL TEMPO CHE LAVORA'],
-      h: ['Perché i primi dieci anni sembrano inutili (e non lo sono).', 'Interesse composto: il guadagno che genera altro guadagno.', 'Il segreto non è quanto metti. È per quanto tempo.'],
+      h: ['Perché i primi dieci anni sembrano inutili (e non lo sono).', 'Interesse composto: il guadagno che genera altro guadagno.', 'Non conta solo quanto metti. Conta per quanto tempo.'],
       p: [['Cos’è l’interesse composto?', 'Interessi che producono altri interessi.', 'Ogni anno il rendimento si somma al capitale e {g:l’anno dopo rende anche lui}.', 'interesse'],
         ['Perché all’inizio sembra poco?', 'Perché lavora su cifre piccole.', 'Nei primi anni la curva è piatta: conta quasi solo {a:quello che metti}.', 'crescita'],
         ['Quando si vede davvero?', 'Dopo molti anni: la curva si piega.', 'Esempio ipotetico al 5%: {a:10.000 €} diventano circa {b:16.300 €} in 10 anni e {g:43.200 €} in 30.', 'tempo', '× 4,3'],
@@ -3315,7 +3317,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       t: ['#inflazione', '#risparmio', '#educazionefinanziaria'] },
     { id: 'diversificazione', n: 'diversificazione', k: ['diversific', 'tutte le uova', 'paniere', 'concentrazion', 'asset allocation', 'allocazion'], m: 'explainer', s: 'PORTAFOGLIO • RISCHIO',
       v: ['NON TUTTE LE UOVA', 'DIVERSIFICARE DAVVERO', 'UN SOLO PANIERE?'],
-      h: ['Hai dieci titoli. Sei diversificato? Non è detto.', 'Diversificare non è comprare tanto: è comprare diverso.', 'Tutte le uova nello stesso paniere: il rischio che non vedi.'],
+      h: ['Hai dieci titoli. Sei diversificato? Non è detto.', 'Diversificare non è avere tanti titoli: è averli diversi.', 'Tutte le uova nello stesso paniere: il rischio che non vedi.'],
       p: [['Cosa vuol dire diversificare?', 'Mettere i soldi su cose diverse.', 'Su {a:aree}, {b:settori} e strumenti che non si muovono insieme.', 'diversificazione'],
         ['Elimina il rischio?', 'No: riduce quello del singolo titolo.', 'Abbassa il peso del titolo che va male, {g:non il rischio di mercato}.', 'protezione'],
         ['Dieci titoli bastano?', 'Non se sono simili.', 'Dieci aziende dello stesso settore {g:si muovono insieme}: è un rischio solo, dieci volte.', 'errore'],
@@ -3325,7 +3327,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     { id: 'minusvalenze', n: 'minusvalenze e zainetto fiscale', k: ['minusvalen', 'zainetto fiscale', 'zainetto', 'compensare perdite', 'perdite fiscali', 'plusvalen'], m: 'explainer', s: 'FISCO • MINUSVALENZE', tax: 1,
       v: ['MINUSVALENZE IN SCADENZA', 'LO ZAINETTO FISCALE', 'LE PERDITE CHE VALGONO'],
       h: ['Le tue perdite possono farti risparmiare tasse. Ma scadono.', 'Zainetto fiscale: le minusvalenze non durano per sempre.', 'Hai perso su un titolo? Quella perdita ha una scadenza.'],
-      p: [['Cosa sono le minusvalenze?', 'Perdite realizzate vendendo.', 'Nascono quando vendi {a:sotto il prezzo di carico}.', 'minusvalenze'],
+      p: [['Cosa sono le minusvalenze?', 'Perdite realizzate vendendo.', 'Nascono da una vendita {a:sotto il prezzo di carico}.', 'minusvalenze'],
         ['A cosa servono?', 'A pagare meno tasse sui guadagni.', 'Si compensano con {b:redditi diversi}, come i guadagni su azioni e obbligazioni.', 'minusvalenze'],
         ['Quanto durano?', 'Fino al quarto anno successivo.', 'Valgono fino al {g:31 dicembre del quarto anno} dopo quello della perdita.', 'tasse', '4 anni'],
         ['Si compensano con gli ETF?', 'No, con i guadagni degli ETF no.', 'I guadagni da {a:ETF e fondi} sono redditi di capitale: {g:non si compensano}.', 'errore']],
@@ -3376,12 +3378,12 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       p: [['Perché il portafoglio cambia da solo?', 'Quello che sale pesa di più.', 'Se le azioni salgono, il tuo 60/40 può diventare {a:70/30} senza che tu faccia nulla.', 'diversificazione', '60/40'],
         ['Cosa vuol dire ribilanciare?', 'Tornare ai pesi scelti.', 'Riporti ogni parte all’{b:allocazione che avevi deciso}.', 'obiettivo'],
         ['Quando si fa?', 'A date fisse o oltre una soglia.', 'Per esempio {a:una volta l’anno}, o quando un peso si sposta di {b:5 punti}.', 'tempo'],
-        ['Fa pagare tasse?', 'Se vendi in guadagno, sì.', 'Per evitarle si può ribilanciare {g:con i nuovi versamenti} invece di vendere.', 'tasse']],
+        ['Fa pagare tasse?', 'Sulle vendite in guadagno, sì.', 'Per evitarle si può ribilanciare {g:con i nuovi versamenti}, senza vendite.', 'tasse']],
       r: [['Sai quanto pesa oggi', 'ogni parte del tuo {g:portafoglio}?']],
       t: ['#ribilanciamento', '#assetallocation', '#portafoglio'] },
     { id: 'orizzonte', n: 'orizzonte temporale', k: ['orizzont', 'lungo periodo', 'breve periodo', 'quando mi servono'], m: 'explainer', s: 'PIANIFICAZIONE • TEMPO',
       v: ['L’ORIZZONTE TEMPORALE', 'QUANDO TI SERVONO?', 'IL TEMPO DECIDE'],
-      h: ['Prima di cosa comprare, conta quando ti servono i soldi.', 'Lo stesso investimento può essere adatto o no: decide il tempo.', 'Orizzonte temporale: la domanda che viene prima di tutto.'],
+      h: ['Prima dello strumento, conta quando ti servono i soldi.', 'Lo stesso investimento può essere adatto o no: decide il tempo.', 'Orizzonte temporale: la domanda che viene prima di tutto.'],
       p: [['Cos’è l’orizzonte temporale?', 'Quanto restano investiti i soldi.', 'È {a:il tempo} che passa prima che ti servano davvero.', 'tempo'],
         ['Soldi che servono tra un anno?', 'Niente strumenti che oscillano.', 'Su un orizzonte breve {g:un calo non fa in tempo a recuperare}.', 'protezione'],
         ['E su vent’anni?', 'Più margine per i ribassi.', 'Più tempo vuol dire più spazio per {b:assorbire i cali} e recuperare.', 'crescita'],
@@ -3394,7 +3396,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       p: [['Volatilità e rischio sono la stessa cosa?', 'No: una oscilla, l’altro fa perdere.', 'La {a:volatilità} misura quanto si muovono i prezzi; il {g:rischio} è perdere o mancare l’obiettivo.', 'calo'],
         ['Quanto può scendere un portafoglio azionario?', 'Anche della metà.', 'Tra il 2007 e il 2009 le Borse mondiali hanno perso {g:oltre il 50%} dal picco al minimo.', 'calo', '-50%'],
         ['Più rendimento senza più rischio?', 'No.', 'Un rendimento atteso più alto {g:arriva sempre con più rischio}.', 'obiettivo'],
-        ['Allora da cosa dipende il rischio giusto?', 'Da tempo e nervi.', 'Conta {a:quanto tempo hai} e {b:quanto calo reggi} senza vendere.', 'protezione']],
+        ['Allora da cosa dipende il rischio giusto?', 'Da tempo e nervi.', 'Conta {a:quanto tempo hai} e {b:quanto calo reggi} senza uscire.', 'protezione']],
       r: [['Se domani perdessi il 20%,', 'resteresti {g:calmo}?']],
       t: ['#rischio', '#volatilità', '#investire'] },
     { id: 'errori', n: 'errori da evitare quando investi', k: ['errori', 'sbagli', 'evitare', 'errore'], m: 'list', s: 'INVESTIRE • ERRORI',
@@ -3402,10 +3404,10 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       h: ['# errori che fanno perdere soldi a chi investe.', 'L’errore più caro non è scegliere male. È uno di questi.', 'Stai facendo uno di questi # errori?'],
       p: [['Seguire chi è salito di più?', 'Inseguire i rendimenti passati.', 'Chi è salito di più {g:non è detto} che continui a farlo.', 'crescita'],
         ['Guardare solo il rendimento?', 'Ignorare i costi.', 'Un {a:TER dell’1,5%} invece dello 0,2% pesa ogni anno, su tutto il capitale.', 'commissioni'],
-        ['Vendere quando tutto crolla?', 'Vendere nel panico.', 'Uscire dopo un crollo {g:rende definitiva la perdita}.', 'calo'],
+        ['Uscire quando tutto crolla?', 'Decidere nel panico.', 'La vendita dopo un crollo {g:rende definitiva la perdita}.', 'calo'],
         ['Puntare tutto su un titolo?', 'Non diversificare.', 'Tutto su un titolo o un settore è {b:una scommessa}, non un piano.', 'diversificazione'],
         ['Non sapere quanto hai?', 'Non avere il quadro completo.', 'Senza una visione d’insieme {a:non vedi rischi né costi}.', 'app'],
-        ['Investire i soldi delle emergenze?', 'Investire soldi che ti servono.', 'Senza un {b:fondo emergenze} ogni imprevisto ti costringe a vendere.', 'protezione']],
+        ['Investire i soldi delle emergenze?', 'Investire soldi che ti servono.', 'Senza un {b:fondo emergenze} ogni imprevisto ti costringe a disinvestire.', 'protezione']],
       r: [['Quanti di questi errori', 'hai fatto {g:quest’anno}?'], ['Non serve essere geniali.', 'Basta {g:non sbagliare} le cose semplici.']],
       t: ['#errori', '#investire', '#educazionefinanziaria'] },
     { id: 'previdenza', n: 'TFR e fondo pensione', k: ['pension', 'tfr', 'previdenz', 'fondo pensione', 'liquidazione'], m: 'explainer', s: 'PREVIDENZA • TFR', tax: 1,
@@ -3427,8 +3429,8 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       r: [['Quanto rende davvero la tua liquidità', '{g:dopo tasse e bollo}?']],
       t: ['#contodeposito', '#liquidità', '#risparmio'] },
     { id: 'cripto', n: 'criptovalute', k: ['cripto', 'crypto', 'bitcoin', 'ethereum', 'blockchain', 'altcoin', 'stablecoin'], m: 'list', s: 'CRIPTO • RISCHI', tax: 1,
-      v: ['CRIPTO: I RISCHI VERI', 'PRIMA DI COMPRARE CRIPTO', 'NON È SOLO UN GRAFICO'],
-      h: ['Prima di comprare cripto, guarda questi rischi.', 'Cripto: quello che nei video non ti dicono.', 'Sale in fretta. Scende ancora più in fretta.'],
+      v: ['CRIPTO: I RISCHI VERI', 'CRIPTO: PRIMA LEGGI QUI', 'NON È SOLO UN GRAFICO'],
+      h: ['Pensi alle cripto? Guarda prima questi rischi.', 'Cripto: quello che nei video non ti dicono.', 'Sale in fretta. Scende ancora più in fretta.'],
       p: [['Quanto possono scendere?', 'Anche oltre il 70%.', 'Bitcoin ha perso {g:oltre il 70%} dal picco più di una volta.', 'calo', '-70%'],
         ['Se la piattaforma fallisce?', 'Nessuno ti rimborsa.', 'Non c’è un fondo di tutela come per i depositi: {a:i soldi possono sparire}.', 'protezione'],
         ['Chi custodisce le cripto?', 'Chi ha le chiavi.', 'Perdere le {b:chiavi private} vuol dire perdere tutto, senza appello.', 'errore'],
@@ -3469,7 +3471,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       p: [['Qual è il costo principale?', 'Spese correnti.', 'Il {a:costo annuo} del fondo, tolto dal rendimento ogni anno.', 'commissioni'],
         ['Si paga per entrare o uscire?', 'Ingresso e uscita.', 'Alcuni fondi trattengono {b:qualche punto percentuale} quando entri o esci.', 'commissioni'],
         ['Cos’è la performance fee?', 'Commissione di performance.', 'Il gestore trattiene una quota del guadagno se il fondo {g:supera un obiettivo}.', 'obiettivo'],
-        ['E dentro il fondo?', 'Costi di transazione.', 'Comprare e vendere titoli dentro il fondo {a:ha un costo} che si somma.', 'calo'],
+        ['E dentro il fondo?', 'Costi di transazione.', 'Ogni operazione sui titoli dentro il fondo {a:ha un costo} che si somma.', 'calo'],
         ['Quanto pesano tutti insieme?', 'Il totale nel KID.', 'Il {g:KID} li somma in euro e in percentuale: un solo numero da confrontare.', 'checklist']],
       r: [['Sai quanto ti costano', 'i tuoi fondi {g:ogni anno}?']],
       t: ['#commissioni', '#fondi', '#costi'] },
@@ -3479,14 +3481,14 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       p: [['L’oro paga qualcosa?', 'No: niente dividendi né cedole.', 'Guadagni {g:solo se il prezzo sale}.', 'obiettivo'],
         ['Protegge nelle crisi?', 'Spesso, non sempre.', 'In alcune crisi ha {a:tenuto meglio} delle azioni, ma non è una regola.', 'protezione'],
         ['Può scendere a lungo?', 'Sì, anche per anni.', 'Tra il 2011 e il 2015 il prezzo dell’oro è sceso di {b:oltre il 40%}.', 'calo', '-40%'],
-        ['Come si compra?', 'Fisico o con un ETC.', 'Lingotti e monete oppure {a:ETC} in Borsa: costi e tasse cambiano.', 'checklist']],
+        ['In che forma si trova?', 'Fisico o con un ETC.', 'Lingotti e monete oppure {a:ETC} in Borsa: costi e tasse cambiano.', 'checklist']],
       r: [['Hai oro in portafoglio', 'perché sai {g:a cosa ti serve}?']],
       t: ['#oro', '#benerifugio', '#investire'] },
     { id: 'ribassi', n: 'mercati che scendono', k: ['crollo', 'crolla', 'ribass', 'mercati scendono', 'borsa scende', 'mercato scende', 'crisi', 'bear market', 'panico'], m: 'explainer', s: 'MERCATI • RIBASSI',
       v: ['QUANDO I MERCATI SCENDONO', 'NIENTE PANICO', 'IL ROSSO SUL GRAFICO'],
-      h: ['Il mercato scende. Cosa fai?', 'Il portafoglio in rosso fa male. Vendere può fare peggio.', 'I ribassi fanno parte del gioco. Il panico no.'],
+      h: ['Il mercato scende. Cosa fai?', 'Il portafoglio in rosso fa male. La fretta può fare peggio.', 'I ribassi fanno parte del gioco. Il panico no.'],
       p: [['I crolli sono normali?', 'Sì, fanno parte della storia.', 'Dal 2000 le Borse mondiali hanno avuto {a:quattro cali oltre il 20%}: 2000, 2008, 2020 e 2022.', 'calo', '4 volte'],
-        ['Cosa succede se vendi?', 'La perdita diventa definitiva.', 'Vendere dopo un calo {g:rende definitiva la perdita} e ti fa perdere il rimbalzo.', 'errore'],
+        ['Cosa succede con una vendita?', 'La perdita diventa definitiva.', 'Uscire dopo un calo {g:rende definitiva la perdita} e ti fa perdere il rimbalzo.', 'errore'],
         ['Qualcuno sa quando finisce?', 'No, non in modo costante.', 'Il punto più basso {b:si riconosce solo dopo}.', 'tempo'],
         ['Quanto ci mettono a recuperare?', 'Da pochi mesi a qualche anno.', 'Nel 2020 le Borse sono tornate ai massimi in {a:pochi mesi}; dopo il 2008 ci sono voluti {g:anni}.', 'crescita']],
       r: [['Il mercato scende.', 'Il tuo piano {g:è cambiato}?']],
@@ -3495,7 +3497,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       v: ['LE TRAPPOLE DELLA MENTE', 'IL NEMICO SEI TU', 'BIAS CHE COSTANO'],
       h: ['Il nemico del tuo portafoglio? Spesso sei tu.', 'Le trappole mentali che ti fanno investire male.', 'Non è il mercato. È la testa.'],
       p: [['Perché una perdita fa così male?', 'Avversione alle perdite.', 'Una perdita {g:pesa circa il doppio} di un guadagno uguale.', 'calo'],
-        ['Perché si compra quando comprano tutti?', 'Effetto gregge.', 'Si entra perché {a:lo fanno tutti}, spesso vicino ai massimi.', 'errore'],
+        ['Perché si entra quando entrano tutti?', 'Effetto gregge.', 'Si entra perché {a:lo fanno tutti}, spesso vicino ai massimi.', 'errore'],
         ['Si può prevedere il mercato?', 'Eccesso di fiducia.', 'Quasi nessuno ci riesce: chi ci crede fa {b:più operazioni} e paga più costi.', 'commissioni'],
         ['Perché conta tanto il prezzo pagato?', 'Ancoraggio.', 'Al mercato il {a:prezzo di acquisto} non interessa: contano i fatti di oggi.', 'obiettivo']],
       r: [['L’ultima volta che hai deciso,', 'era {g:un piano o un’emozione}?']],
@@ -3512,7 +3514,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     { id: 'etf', n: 'ETF', k: ['etf', 'fondo indicizzato', 'replica un indice', 'indicizzat'], m: 'explainer', s: 'ETF • GUIDA BASE',
       v: ['GLI ETF IN 30 SECONDI', 'COS’È UN ETF?', 'UN INDICE IN UN TITOLO'],
       h: ['ETF: cosa sono, spiegato semplice.', 'Con un solo acquisto puoi avere centinaia di aziende. Ecco come.', 'Tutti parlano di ETF. Ma cosa compri davvero?'],
-      p: [['Cos’è un ETF?', 'Un fondo che si compra in Borsa.', 'Di solito {a:replica un indice}, come l’MSCI World o l’S&P 500.', 'app'],
+      p: [['Cos’è un ETF?', 'Un fondo scambiato in Borsa.', 'Di solito {a:replica un indice}, come l’MSCI World o l’S&P 500.', 'app'],
         ['Cosa compri con un ETF?', 'Un paniere intero.', 'Con un solo acquisto hai quote di {b:centinaia o migliaia} di aziende.', 'diversificazione'],
         ['Quanto costano?', 'Spesso pochi decimi all’anno.', 'Molti ETF su indici ampi costano {g:meno dello 0,3%} l’anno, meno dei fondi attivi.', 'commissioni', '< 0,3%'],
         ['Sono tutti uguali?', 'No: cambiano indice, costi e dividendi.', 'Contano l’indice, il {a:TER} e se è a {b:distribuzione o accumulo}.', 'checklist']],
@@ -3522,7 +3524,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       v: ['BTP E TITOLI DI STATO', 'PRESTARE ALLO STATO', 'COSA SAPERE SUI BTP'],
       h: ['BTP: cosa compri davvero quando presti allo Stato.', 'Titoli di Stato: quattro cose da sapere prima di comprarli.', 'Perché il prezzo di un BTP si muove?'],
       p: [['Cosa compri con un BTP?', 'Un prestito allo Stato.', 'Ricevi {a:cedole} di solito ogni sei mesi e il capitale a scadenza.', 'distribuzione'],
-        ['Il prezzo può scendere?', 'Sì, se i tassi salgono.', 'Se vendi prima della scadenza, il prezzo segue i {g:tassi di mercato}.', 'calo'],
+        ['Il prezzo può scendere?', 'Sì, se i tassi salgono.', 'Prima della scadenza, il prezzo segue i {g:tassi di mercato}.', 'calo'],
         ['Quante tasse si pagano?', 'Il 12,5%, non il 26%.', 'Su cedole e guadagni dei titoli di Stato si paga il {b:12,5%}.', 'tasse', '12,5%'],
         ['C’è un altro vantaggio?', 'Niente imposta di successione.', 'I titoli di Stato sono {a:esenti dall’imposta di successione}.', 'protezione']],
       r: [['Sai quanto pagano davvero i tuoi titoli', '{g:dopo le tasse}?']],
@@ -3547,7 +3549,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       t: ['#PAC', '#PIC', '#investire'] },
     { id: 'azetf', n: 'azioni singole o ETF', k: ['azioni singole', 'singoli titoli', 'stock picking', 'comprare azioni'], m: 'explainer', s: 'INVESTIRE • SCELTE',
       v: ['AZIONI SINGOLE vs ETF', 'UN TITOLO O UN PANIERE?', 'STOCK PICKING?'],
-      h: ['Scegliere le azioni una per una o comprare tutto l’indice?', 'Azioni singole o ETF: cosa cambia per il rischio.', 'Vuoi battere il mercato o comprarlo?'],
+      h: ['Scegliere le azioni una per una o prendere tutto l’indice?', 'Azioni singole o ETF: cosa cambia per il rischio.', 'Vuoi battere il mercato o seguirlo?'],
       p: [['Azioni singole o ETF: cosa cambia?', 'Scegli tu o compri tutto l’indice.', 'Con le {a:azioni singole} scegli tu, con un {b:ETF} compri il paniere intero.', 'confronto'],
         ['Cosa rischi con poche azioni?', 'Che una sola pesi su tutto.', 'Il risultato dipende da {g:poche aziende}: se una crolla, si sente.', 'errore'],
         ['E con un ETF?', 'Diversificazione immediata.', 'Su {b:centinaia di titoli}, con un costo annuo spesso basso.', 'diversificazione'],
@@ -3568,11 +3570,11 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     { id: 'mattone', n: 'investire nel mattone', k: ['mattone', 'immobil', 'seconda casa', 'comprare casa', 'investire casa', 'prezzi case', 'prezzo al metro', 'metro quadro'], m: 'explainer', s: 'IMMOBILIARE • CONTI',
       d: 'Esempio ipotetico a scopo illustrativo. Informazione generale, non consulenza.',
       v: ['IL MATTONE IN NUMERI', 'CASA: QUANTO RENDE?', 'MATTONE, CONTI VERI'],
-      h: ['Il mattone non tradisce mai? Ecco i conti veri.', 'Comprare casa per affittarla: quanto rende davvero.', 'Casa come investimento: lordo, netto e rischi in 30 secondi.'],
+      h: ['Il mattone non tradisce mai? Ecco i conti veri.', 'Una casa da affittare: quanto rende davvero.', 'Casa come investimento: lordo, netto e rischi in 30 secondi.'],
       p: [['Il mattone è un investimento sicuro?', 'Sicuro no: concentrato sì.', 'Spesso è {g:gran parte del patrimonio} in un solo immobile, in una sola città.', 'diversificazione'],
         ['Quanto costa tenerla?', 'Più di quanto sembra.', 'Su una seconda casa paghi {a:IMU}, manutenzione, assicurazione e i mesi di {b:sfitto}.', 'commissioni'],
         ['Quanto rende al netto?', 'Esempio ipotetico: dal 4,8% lordo al 3%.', '{a:12.000 €} di affitto l’anno su {b:250.000 €} = 4,8% lordo; tolti {g:cedolare al 21%} e 2.000 € di costi, circa il 3%.', 'interesse', '3% netto'],
-        ['E se ti servono i soldi?', 'Vendere richiede mesi.', 'Tra agenzia, notaio e trattativa la casa è {g:poco liquida}: un ETF si vende in un giorno.', 'tempo']],
+        ['E se ti servono i soldi?', 'Una vendita richiede mesi.', 'Tra agenzia, notaio e trattativa la casa è {g:poco liquida}: un ETF si vende in un giorno.', 'tempo']],
       x: 'Esempio ipotetico: una casa da 250.000 € affittata a 1.000 € al mese rende il 4,8% lordo e circa il 3% netto, dopo cedolare secca al 21% e 2.000 € di costi l’anno.',
       r: [['Sai quanto ti rende la casa', '{g:dopo tasse e costi}?'], ['Il mattone sembra solido.', 'Ma quanto pesa {g:sul tuo patrimonio}?']],
       t: ['#immobiliare', '#mattone', '#investire'] },
@@ -3589,11 +3591,11 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
       t: ['#affitto', '#immobiliare', '#cedolaresecca'] },
     { id: 'mattoneetf', n: 'mattone o ETF', k: ['mattone etf', 'casa etf', 'immobil etf', 'mattone borsa', 'casa borsa', 'immobil azion', 'mattone azion'], m: 'explainer', s: 'MATTONE vs ETF', tax: 1,
       v: ['MATTONE vs ETF', 'CASA O BORSA?', 'DUE INVESTIMENTI, DUE MONDI'],
-      h: ['Casa o ETF: la differenza che nessuno ti spiega.', 'Mattone contro Borsa: costi, tasse e tempi a confronto.', 'Comprare casa o un ETF? Ecco cosa cambia.'],
+      h: ['Casa o ETF: la differenza che nessuno ti spiega.', 'Mattone contro Borsa: costi, tasse e tempi a confronto.', 'Una casa o un ETF? Ecco cosa cambia.'],
       p: [['Casa o ETF: cosa compri davvero?', 'Un immobile contro migliaia di aziende.', 'Con la {a:casa} possiedi un bene in una zona; con un {b:ETF} globale, quote di {g:migliaia di aziende}.', 'confronto'],
         ['Quale si vende prima?', 'L’ETF, in un giorno.', 'Un {b:ETF} si vende in Borsa in pochi secondi; la {a:casa} richiede mesi, agenzia e notaio.', 'tempo'],
         ['Quale costa di più tenere?', 'Di solito la casa.', 'Casa: {a:IMU, manutenzione, sfitto} e i costi d’acquisto. ETF: un {b:costo annuo} spesso sotto lo 0,5%.', 'commissioni'],
-        ['Come sono tassati?', 'Affitto al 21%, guadagni ETF al 26%.', 'Sull’affitto la {a:cedolare secca al 21%}; sui guadagni di un {b:ETF} il {g:26%}, quando vendi o incassi.', 'tasse', '21% vs 26%']],
+        ['Come sono tassati?', 'Affitto al 21%, guadagni ETF al 26%.', 'Sull’affitto la {a:cedolare secca al 21%}; sui guadagni di un {b:ETF} il {g:26%}, alla vendita o all’incasso.', 'tasse', '21% vs 26%']],
       r: [['Il tuo patrimonio è più', '{a:mattone} o {b:mercato}?']],
       t: ['#mattone', '#ETF', '#investire'] },
   ]
@@ -3907,6 +3909,151 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     return { config: config, draft: { titles: [0, 1, 2].map(function (k) { return hash(hooks[(seed + k) % hooks.length]) }), body: body, script: script, cta: cta, hashtags: hashtags } }
   }
 
+
+  /* ---------- everyday businesses: ready advice by trade, general and true; never prices, figures or claims about the owner's shop ----------
+     re = topics it answers, u = trades whose 30-day plan can use it, h = hooks, v = reel title, p = [question, answer, why], r = closing question, c = the one invitation, t = hashtags, d = note under health topics */
+  var MED = 'Informazione generale: non sostituisce il parere di un medico.'
+  var GUIDES = [
+    { re: /^(?!.*\bapp\b).*(?:\bturni\b|gestione del personale)/, u: /\bturni\b/, v: 'TURNI SENZA CAOS', i: 'orologio chat calendario gruppo notifica', h: ['I turni nel gruppo WhatsApp? Ecco perché ti fanno impazzire.', 'Il problema dei turni non è farli. È cambiarli.', 'Turni della settimana: tre regole per evitare il caos.'],
+      p: [['Perché in chat ci si perde?', 'L’ultima versione non si trova.', 'Tra messaggi e foto nessuno sa {a:qual è il turno giusto}.'], ['Qual è la prima regola?', 'Un posto solo.', 'Un unico calendario {b:che vedono tutti}: se non è lì, non vale.'], ['E i cambi?', 'Si chiedono sempre allo stesso modo.', 'Chi chiede, chi accetta e {g:chi conferma}: tre passaggi, niente equivoci.'], ['Quando pubblicarli?', 'Con anticipo e sempre lo stesso giorno.', 'Chi conosce i turni prima {a:chiede meno cambi} dopo.']],
+      r: ['Quanti messaggi servono', 'per {g:cambiare un turno} da te?'], c: 'Condividi il post con chi fa i turni ogni settimana.', t: ['#turni', '#gestionepersonale', '#piccoleimprese'] },
+    { re: /\bapp\b|\bsoftware\b|gestionale|\bexcel\b/, u: /\bapp\b|software|gestionale/, v: 'L’APP GIUSTA PER TE', i: 'telefono bersaglio laptop gruppo scudo', h: ['Prima di scegliere un’app, prova a fare questo.', 'Un’altra app da imparare? Solo se ti toglie lavoro.', 'Come capire in un giorno se un’app fa per te.'],
+      p: [['Da dove si parte?', 'Da un solo problema.', 'Scrivi quale attività {a:ti ruba più tempo}: l’app deve risolvere quella.'], ['Come provarla?', 'Con un caso vero.', 'Usala su {b:una giornata reale}, non sull’esempio già pronto.'], ['Chi deve provarla?', 'Chi la userà davvero.', 'Se il più impaziente del gruppo {g:la capisce subito}, è un buon segno.'], ['Cosa controllare prima di decidere?', 'I tuoi dati.', 'Verifica di poterli {a:esportare} e chi li può vedere.']],
+      r: ['Quale lavoro ti piacerebbe', '{g:non fare più a mano}?'], c: 'Salva il post prima di scegliere la prossima app.', t: ['#app', '#produttività', '#lavoro'] },
+    { re: /tagliatell|tortellin|ravioli|lasagn|sfoglia|\bpasta (?:fresca|fatta|all uovo)|\bragu\b/, u: /pasta fresca|pastificio|tagliatell|sfoglia/, v: 'PASTA FATTA A MANO', i: 'posate pane orologio fuoco occhio', h: ['Perché la pasta fatta a mano tiene meglio il sugo?', 'La sfoglia fatta a mano si riconosce al primo boccone.', 'Pasta fresca o secca? Ecco cosa cambia nel piatto.'],
+      p: [['Perché il sugo resta attaccato?', 'La superficie è ruvida.', 'Il mattarello lascia la sfoglia {a:porosa}: il condimento si aggrappa invece di scivolare.'], ['Perché cuoce così in fretta?', 'È fresca, non secca.', 'Bastano {b:pochi minuti}: assaggiala presto e scolala appena è pronta.'], ['E il ragù?', 'Vuole il suo tempo.', 'Cotto {g:piano e a lungo} diventa più morbido e saporito: la fretta si sente.'], ['Come la riconosci?', 'Non è tutta uguale.', 'Bordi e spessore {a:un po’ diversi} sono il segno della mano, non un difetto.']],
+      r: ['Tu come la preferisci:', '{a:ragù} o {b:burro e salvia}?'], c: 'Scrivici nei commenti il tuo condimento preferito.', t: ['#pastafresca', '#fattoamano', '#cucinaitaliana'] },
+    { re: /(?:tavol|cena|cene|pranzo|ristorant)\w* .*(?:settimana|infrasettiman)/, u: /ristor|trattor|osteri|pizzeri/, v: 'A CENA IN SETTIMANA', i: 'posate calice chat calendario telefono', h: ['A cena fuori solo il sabato? Prova un mercoledì.', 'Il momento migliore per uscire a cena non è il sabato.', 'Vuoi una cena tranquilla? Scegli il giorno giusto.'],
+      p: [['Perché in settimana?', 'C’è più calma.', 'Di solito la sala è {a:meno piena}: si parla senza alzare la voce e si resta a tavola senza fretta.'], ['Cosa cambia per te?', 'Più tempo per le domande.', 'È più facile farsi {b:consigliare} un piatto, un vino o una variante.'], ['Cosa scrivere quando prenoti?', 'Giorno, ora e persone.', 'Aggiungi {g:allergie, seggiolini o compleanni}: saperlo prima aiuta la cucina.'], ['E se cambi idea?', 'Basta un messaggio.', 'Avvisare {a:appena puoi} libera il tavolo per qualcun altro.']],
+      r: ['Se dovessi scegliere una sera,', '{g:quale sarebbe}?'], c: 'Scrivici giorno, ora e numero di persone: al tavolo pensiamo noi.', t: ['#cenafuori', '#ristorante', '#prenotazione'] },
+    { re: /\bpizz\w+/, u: /pizz/, v: 'IL SEGRETO È IL TEMPO', i: 'pizza clessidra bilancia fuoco occhio', h: ['Una buona pizza comincia il giorno prima.', 'Impasto leggero? Il segreto è il tempo, non la farina.', 'Perché certi impasti sono più leggeri di altri?'],
+      p: [['Perché si lascia riposare?', 'Per dare tempo ai lieviti.', 'Durante il riposo l’impasto sviluppa {a:profumo e sapore} che la fretta non dà.'], ['Meno lievito è meglio?', 'Sì, se c’è più tempo.', 'Con {b:poco lievito e tante ore} il gusto resta pulito e la mollica si apre.'], ['Cosa fa il forno?', 'Il calore forte decide.', 'Una cottura {g:rapida e molto calda} lascia il bordo croccante e l’interno morbido.'], ['Come lo capisci a occhio?', 'Guarda dentro.', 'Bolle {a:irregolari} e bordo leggero raccontano una lievitazione fatta bene.']],
+      r: ['Bordo alto o', '{g:sottile e croccante}?'], c: 'Scrivici nei commenti da che parte stai.', t: ['#pizza', '#impasto', '#lievitazione'] },
+    { re: /\bvin[oi]\b|\bcalice\b/, u: /ristor|trattor|osteri|enotec|\bvin[oi]\b|cantina/, v: 'CHE VINO SCELGO?', i: 'calice posate bottiglia termometro chat', h: ['Rosso o bianco? Guarda il piatto, non il colore.', 'Tre regole semplici per scegliere il vino giusto.', 'Non sai che vino ordinare? Parti da qui.'],
+      p: [['Da dove si parte?', 'Dal piatto più importante.', 'Piatti {a:leggeri} con vini leggeri, piatti {b:ricchi} con vini più strutturati.'], ['E con i piatti grassi?', 'Serve freschezza.', 'Un vino {g:acido o con le bollicine} pulisce la bocca tra un boccone e l’altro.'], ['Conta la temperatura?', 'Moltissimo.', 'Un rosso {b:troppo caldo} sembra solo alcolico: pochi minuti al fresco lo migliorano.'], ['Hai un dubbio?', 'Chiedi a chi serve.', 'Di’ {a:cosa mangi e cosa ti piace}: bastano due indicazioni.']],
+      r: ['Qual è l’abbinamento', 'che {g:non cambieresti mai}?'], c: 'Salva il post per la prossima cena.', t: ['#vino', '#abbinamenti', '#winelover'] },
+    { re: /\bcaffe\b|\bespresso\b|cappuccin/, u: /\bbar\b|caff|torrefaz/, v: 'UN BUON ESPRESSO', i: 'tazza occhio chicco cuore goccia', h: ['Il caffè buono si riconosce prima di berlo.', 'Il tuo espresso è fatto bene? Guarda la crema.', 'Amaro o bruciato? Nel caffè non è la stessa cosa.'],
+      p: [['Cosa guardare subito?', 'La crema.', 'Fine, compatta e {a:color nocciola}: se sparisce in un attimo, qualcosa non va.'], ['Perché a volte sa di bruciato?', 'Spesso è la macchina.', 'Macinatura sbagliata o {b:attrezzatura poco pulita} si sentono in tazza.'], ['Serve lo zucchero?', 'Prima assaggialo senza.', 'Un espresso equilibrato ha già una sua {g:dolcezza}.'], ['E l’acqua prima?', 'Sì, un sorso.', 'Pulisce la bocca e fa sentire {a:meglio i profumi}.']],
+      r: ['Al mattino tu sei', 'da {a:espresso} o da {b:cappuccino}?'], c: 'Scrivici nei commenti la tua colazione ideale.', t: ['#caffè', '#espresso', '#colazione'] },
+    { re: /\btort[ae]\b|pasticcer/, u: /pasticcer|\btort[ae]\b|cake/, v: 'LA TORTA GIUSTA', i: 'torta gruppo mela calendario neve', h: ['Torta su ordinazione: 4 cose da dire subito.', 'Ordini una torta? Non partire dalla decorazione.', 'La torta perfetta comincia da una domanda.'],
+      p: [['Qual è la prima cosa da dire?', 'Quante persone siete.', 'Dal numero di {a:porzioni} dipendono forma, altezza e tempi.'], ['Poi?', 'Allergie e gusti.', 'Frutta secca, latte, uova, glutine: {b:meglio dirlo prima} che scoprirlo a tavola.'], ['Quando ordinarla?', 'Con anticipo.', 'Le decorazioni fatte a mano {g:chiedono tempo}, soprattutto nei fine settimana.'], ['E il trasporto?', 'Conta il caldo.', 'Creme e panna viaggiano {a:al fresco}: chiedi come conservarla fino al taglio.']],
+      r: ['Crema, cioccolato', 'o {g:frutta fresca}?'], c: 'Salva il post per la prossima festa.', t: ['#pasticceria', '#torte', '#suordinazione'] },
+    { re: /ristorant|trattor|osteri|\bmenu\b|piatt[oi] (?:di stagion|del giorno|tipic)|cucina (?:di stagion|tipica|casaling|tradizional)|ingredienti (?:fresc|di stagion)/, u: /ristor|trattor|osteri|agriturism/, v: 'CUCINA DI STAGIONE', i: 'foglia sole posate chat scudo', h: ['Perché un buon menù cambia durante l’anno?', 'Un menù corto è spesso una buona notizia.', 'Cosa racconta un menù prima ancora di ordinare.'],
+      p: [['Perché cambiano i piatti?', 'Cambia la stagione.', 'Frutta e verdura {a:nel loro momento} hanno più sapore e viaggiano meno.'], ['Un menù corto è un limite?', 'Spesso è un pregio.', 'Con meno piatti è più facile lavorare {b:ingredienti freschi} ogni giorno.'], ['Come scegliere?', 'Chiedi cosa consigliano oggi.', 'Chi è in cucina sa {g:cosa è arrivato di buono}.'], ['E se hai un’allergia?', 'Dillo subito.', 'Prima di ordinare, non dopo: così la cucina può {a:organizzarsi}.']],
+      r: ['Qual è il piatto', 'che {g:aspetti tutto l’anno}?'], c: 'Scrivici nei commenti il tuo piatto di stagione.', t: ['#cucinadistagione', '#ristorante', '#mangiarebene'] },
+
+    { re: /\bsquat\b/, u: /palestr|fitness|personal trainer|cross/, m: 'list', v: '# ERRORI NELLO SQUAT', i: 'manubrio persona persona persona manubrio', h: ['Squat: # errori che fanno quasi tutti all’inizio.', 'Il tuo squat è corretto? Controlla questi # punti.', 'Prima di aggiungere peso allo squat, guarda qui.'],
+      p: [['I talloni si sollevano?', 'Tieni tutto il piede a terra.', 'Il peso va distribuito su {a:tutta la pianta}: se il tallone si alza, scendi un po’ meno.'], ['Le ginocchia cadono verso l’interno?', 'Seguono la punta dei piedi.', 'Spingile {b:nella stessa direzione} delle dita per tutto il movimento.'], ['La schiena si arrotonda?', 'Fermati prima.', 'Scendi solo finché riesci a tenerla {g:ferma e neutra}: la profondità arriva con la pratica.'], ['Hai già aggiunto peso?', 'Prima la tecnica.', 'Impara il movimento {a:a corpo libero}, poi carica un po’ alla volta.']],
+      r: ['Quale di questi errori', '{g:ti riconosci}?'], c: 'Salva il post e riguardalo prima del prossimo allenamento.', t: ['#squat', '#tecnica', '#allenamento'], d: 'Se hai dolore o problemi alle articolazioni, chiedi prima a un medico.' },
+    { re: /(?:ricominci|ripart|riprend|torna|inizia)\w* .*(?:allen|palestr|in forma|a correre|sport)/, u: /palestr|fitness|personal trainer|sportiv/, v: 'RICOMINCIA COSÌ', i: 'manubrio batteria calendario grafico cuore', h: ['Fermo da anni? Non ripartire da dove avevi lasciato.', 'Ricominciare ad allenarsi: il primo mese conta così.', 'Vuoi tornare in forma? Parti più piano di quanto pensi.'],
+      p: [['Quanto fare all’inizio?', 'Meno di quello che riesci.', 'Finire con {a:un po’ di energia} ti fa tornare; finire distrutto ti fa smettere.'], ['Quante volte a settimana?', 'Poche, ma fisse.', 'Scegli {b:giorni e orari precisi} e trattali come un appuntamento.'], ['Come capisci se migliori?', 'Segna quello che fai.', 'Due righe dopo ogni allenamento mostrano {g:progressi} che lo specchio non vede.'], ['E se salti una volta?', 'Riprendi dalla prossima.', 'Una seduta persa non conta: {a:conta non perderne due di fila}.']],
+      r: ['Cosa ti ha fermato', '{g:l’ultima volta}?'], c: 'Condividi il post con chi vuole ricominciare insieme a te.', t: ['#ricominciare', '#allenamento', '#costanza'], d: 'Dopo una lunga pausa, o se hai problemi di salute, senti prima il tuo medico.' },
+    { re: /riscaldament\w* .*(?:allen|muscol|palestr|sport|cors)|\bstretching\b|riscaldarsi prima/, u: /palestr|fitness|personal trainer|sportiv/, v: 'PRIMA DI ALLENARTI', i: 'cuore persona manubrio foglia orologio', h: ['Salti il riscaldamento? Ecco cosa ti perdi.', 'Il riscaldamento non è tempo perso.', 'I primi minuti decidono come va l’allenamento.'],
+      p: [['A cosa serve?', 'A preparare muscoli e articolazioni.', 'Si parte piano e si {a:aumenta gradualmente}: il corpo risponde meglio.'], ['Cosa fare?', 'I movimenti che userai dopo.', 'Gli stessi esercizi, {b:più leggeri e più lenti}, sono già un ottimo inizio.'], ['Lo stretching da fermi?', 'Meglio alla fine.', 'Prima preferisci {g:movimenti controllati}; le posizioni tenute a lungo lasciale a dopo.'], ['Quanto deve durare?', 'Finché ti senti pronto.', 'Se fa freddo o ti alleni presto, {a:prenditi qualche minuto in più}.']],
+      r: ['Tu il riscaldamento', 'lo fai {g:sempre}?'], c: 'Salva il post e provalo nel prossimo allenamento.', t: ['#riscaldamento', '#allenamento', '#mobilità'], d: 'Informazione generale: in caso di dolore chiedi a un medico.' },
+    { re: /\ballenament\w*|\ballenars\w*|\bpalestr\w*|\bfitness\b|personal trainer|\bpilates\b|\byoga\b|crossfit/, u: /palestr|fitness|personal trainer|pilates|yoga|cross|danza|sportiv/, v: 'ALLENARSI CON COSTANZA', i: 'manubrio calendario gruppo occhio bersaglio', h: ['La motivazione passa. Ecco cosa ti fa continuare.', 'Perché in gruppo si salta meno l’allenamento?', 'Allenarsi con costanza: conta più il metodo della voglia.'],
+      p: [['Cosa aiuta a non mollare?', 'Un orario fisso.', 'Quando è {a:già in agenda} non devi decidere ogni volta.'], ['Perché in compagnia è più facile?', 'Qualcuno ti aspetta.', 'Sapere che {b:gli altri ci sono} rende più difficile rimandare.'], ['A cosa serve chi ti segue?', 'A correggerti.', 'Un occhio esperto vede {g:gli errori} che da solo non noti.'], ['Quale obiettivo darsi?', 'Uno che dipende da te.', '«Mi alleno due volte a settimana» funziona meglio di {a:«voglio cambiare»}.']],
+      r: ['Ti alleni meglio', '{a:da solo} o {b:in gruppo}?'], c: 'Scrivici nei commenti cosa ti fa tornare ad allenarti.', t: ['#allenamento', '#costanza', '#fitness'] },
+
+    { re: /vetro soffiato|ceramica artistica|ceramist|artigianato|(?:oggett|borse?|gioiell|mobil|lampad|vas|candel)\w* .*(?:artigianal|fatt[oaie] a mano)/, u: /artigianato|lampade artigianal|ceramist|vetro soffiato|handmade|gioielli artigianal/, v: 'FATTO A MANO', i: 'attrezzi persona stella chat cuore', h: ['Due pezzi fatti a mano non sono mai identici.', 'Quella piccola bolla nel vetro non è un difetto.', 'Come si riconosce un oggetto fatto davvero a mano?'],
+      p: [['Perché non sono tutti uguali?', 'Li fa una persona.', 'Forma, spessore e colore {a:cambiano leggermente} da un pezzo all’altro.'], ['Le imperfezioni sono difetti?', 'Quasi mai.', 'Una piccola {b:bolla, una venatura, un segno} raccontano come è nato l’oggetto.'], ['Cosa chiedere prima di comprare?', 'Chi lo fa e come.', 'Chi conosce il pezzo sa dirti {g:materiale, lavorazione e cura}.'], ['Come farlo durare?', 'Pulizia delicata.', 'Panno morbido e {a:niente prodotti aggressivi}: nel dubbio, chiedi a chi lo vende.']],
+      r: ['Preferisci un oggetto perfetto', 'o {g:uno unico}?'], c: 'Scrivici nei commenti qual è il pezzo a cui tieni di più.', t: ['#artigianato', '#fattoamano', '#pezziunici'] },
+    { re: /\blampad\w*|illuminazione|\bluc[ei] (?:calda|fredda|giusta|per il|per la|in casa|in soggiorno)/, u: /lampad|illuminaz/, v: 'LA LUCE GIUSTA', i: 'lampadina libro sole divano occhio', h: ['La lampada giusta? Prima decidi cosa farai lì sotto.', 'Un solo lampadario non basta: ecco come illuminare il soggiorno.', 'Il tuo soggiorno sembra spento? Forse è la luce.'],
+      p: [['Da dove si parte?', 'Da cosa fai in quell’angolo.', 'Per leggere serve una luce {a:diretta}, per rilassarti una {b:diffusa}.'], ['Meglio calda o fredda?', 'In soggiorno, calda.', 'Sulla scatola cerca un valore vicino a {g:2700–3000 K}: è la luce che fa atmosfera.'], ['Quante ne servono?', 'Più di una.', 'Due o tre punti {a:ad altezze diverse} danno profondità alla stanza.'], ['Dove metterla?', 'Fuori dallo sguardo.', 'Da seduto non dovresti vedere {b:la lampadina}: se abbaglia, spostala o abbassala.']],
+      r: ['Qual è l’angolo di casa', 'che {g:ha bisogno di luce}?'], c: 'Salva il post prima di scegliere la prossima lampada.', t: ['#illuminazione', '#arredamento', '#casa'] },
+    { re: /\bregal[oi]\b|regalar/, u: /negozi|bottega|boutique|gioieller|libreri|regal/, v: 'IL REGALO GIUSTO', i: 'regalo persona cuore etichetta penna', h: ['Non sai cosa regalare? Smetti di pensare all’oggetto.', 'Il regalo giusto parte da una domanda.', 'Regalo dell’ultimo minuto? Fatti queste domande.'],
+      p: [['Da dove si parte?', 'Da come passa le giornate.', 'Un regalo {a:che si usa} viene ricordato più di uno che si guarda.'], ['Hai un dubbio tra due?', 'Scegli il più personale.', 'Un dettaglio che dice {b:«ho pensato a te»} vale più della grandezza.'], ['E se sbagli?', 'Chiedi del cambio.', 'Prima di pagare informati su {g:tempi e condizioni}: ti toglie il pensiero.'], ['Manca qualcosa?', 'Due righe scritte a mano.', 'Un biglietto {a:sincero} rende speciale anche un regalo semplice.']],
+      r: ['Qual è il regalo', 'che {g:non hai mai dimenticato}?'], c: 'Salva il post per la prossima occasione.', t: ['#ideeregalo', '#regali', '#negozio'] },
+    { re: /abbigliament|\bvestit[oi]\b|\boutfit\b|guardaroba|\bjeans\b|\bmaglion\w*|\bgiacc\w+/, u: /abbigliam|boutique|sartori/, v: 'COMPRA MENO, SCEGLI MEGLIO', i: 'maglietta puzzle forbici persona etichetta', h: ['Armadio pieno e niente da mettere? Prova così.', 'Prima di comprare un capo, fai questa prova.', 'Un capo buono si riconosce da dentro.'],
+      p: [['Come capire se lo userai?', 'Abbinalo a mente.', 'Se non ti vengono in mente {a:tre cose che hai già}, probabilmente resterà nell’armadio.'], ['Come vedere la qualità?', 'Guarda le cuciture.', 'Rovescialo: fili tirati e {b:cuciture irregolari} si vedono subito.'], ['La taglia sull’etichetta basta?', 'No, provalo.', 'Siediti e alza le braccia: deve {g:seguirti nei movimenti}.'], ['Come farlo durare?', 'Leggi l’etichetta.', 'Lavaggi {a:meno caldi} e al rovescio aiutano colori e tessuto.']],
+      r: ['Qual è il capo', 'che {g:metti sempre}?'], c: 'Salva il post prima del prossimo acquisto.', t: ['#stile', '#abbigliamento', '#guardaroba'] },
+    { re: /\bpiant[ae]\b.*(?:casa|appartament|interno|annaffi|innaffi|vaso|foglie)|annaffiare|innaffiare/, u: /vivai|fiorist|\bpiante\b|garden/, v: 'PIANTE CHE DURANO', i: 'pianta goccia sole foglia valigia', h: ['La tua pianta soffre? Forse la annaffi troppo.', 'Prima di annaffiare, tocca la terra.', 'Le piante di casa muoiono quasi sempre per questo.'],
+      p: [['Quando annaffiare?', 'Quando la terra è asciutta.', 'Infila un dito nel vaso: se è {a:ancora umida}, aspetta.'], ['Dove metterla?', 'Vicino alla luce giusta.', 'Molte piante da interno amano luce {b:intensa ma non diretta}.'], ['Perché ingialliscono le foglie?', 'Spesso è troppa acqua.', 'Controlla che il vaso {g:abbia i fori} e che nel sottovaso non resti acqua.'], ['Quale scegliere se sei spesso via?', 'Una che perdona.', 'Chiedi piante {a:che sopportano la sete}: ce ne sono di bellissime.']],
+      r: ['Quante piante', '{g:hai in casa}?'], c: 'Salva il post per la prossima volta che annaffi.', t: ['#piante', '#pianteincasa', '#polliceverde'] },
+
+    { re: /mal di schiena|\bschiena\b|\bpostur\w*|lombar/, u: /fisio|osteo|postur/, v: 'SCHIENA E SCRIVANIA', i: 'laptop persona orologio occhio croce', h: ['Mal di schiena in ufficio? La sedia c’entra solo in parte.', 'La posizione migliore alla scrivania? La prossima.', 'Ore seduto e schiena rigida: da dove cominciare.'],
+      p: [['Qual è la posizione giusta?', 'Quella che cambi spesso.', 'Anche una buona postura {a:stanca}, se la tieni per ore.'], ['Ogni quanto muoversi?', 'Spesso e per poco.', 'Alzati per una telefonata, un bicchiere d’acqua, {b:due passi}.'], ['Come sistemare la scrivania?', 'Schermo all’altezza degli occhi.', 'Piedi appoggiati e {g:avambracci sostenuti}: le spalle restano rilassate.'], ['Quando farsi vedere?', 'Se non passa o peggiora.', 'Con formicolio, {a:perdita di forza} o dolore forte senti subito un medico.']],
+      r: ['Da quanto tempo', 'sei seduto {g:adesso}?'], c: 'Salva il post e alzati per due minuti.', t: ['#maldischiena', '#postura', '#benessere'], d: MED },
+    { re: /osteopat/, u: /fisio|osteo/, v: 'FISIOTERAPISTA O OSTEOPATA?', i: 'croce persona cuore termometro laurea', h: ['Fisioterapista o osteopata: a chi rivolgersi?', 'Fisioterapista e osteopata non fanno lo stesso lavoro.', 'Hai un dolore e non sai chi chiamare? Parti da qui.'],
+      p: [['Cosa fa il fisioterapista?', 'Riabilita.', 'È un professionista sanitario {a:laureato e iscritto all’Ordine}: lavora sul recupero del movimento, anche con esercizi.'], ['E l’osteopata?', 'Lavora con le mani.', 'Usa {b:tecniche manuali}; in Italia la legge ha riconosciuto la professione più di recente.'], ['Da chi si comincia?', 'Dal medico, se il dolore è nuovo o forte.', 'Una {g:valutazione} chiarisce la causa e indirizza dalla persona giusta.'], ['Cosa chiedere sempre?', 'Titolo ed esperienza.', 'È una domanda normale: un professionista serio {a:risponde volentieri}.']],
+      r: ['Tu sapevi già', '{g:la differenza}?'], c: 'Condividi il post con chi rimanda da mesi.', t: ['#fisioterapia', '#osteopatia', '#salute'], d: MED },
+    { re: /fisioterap|riabilitazion|prima visita|visita (?:medica|specialistica)|nutrizionist/, u: /fisio|osteo|medic|nutrizion|poliambulator/, v: 'LA PRIMA VISITA', i: 'calendario documento orologio pillola chat', h: ['Prima visita? Arriva con queste 4 cose.', 'La tua prima visita rende di più se ti prepari.', 'Cosa portare alla prima visita, e cosa chiedere.'],
+      p: [['Cosa portare?', 'Referti ed esami recenti.', 'Anche quelli che ti sembrano {a:poco importanti}: li valuta chi ti visita.'], ['Cosa raccontare?', 'Quando è iniziato.', 'Annota {b:cosa lo peggiora e cosa lo migliora}: a memoria si dimentica.'], ['Cosa dire subito?', 'Farmaci e allergie.', 'Un elenco {g:scritto} evita errori e fa risparmiare tempo.'], ['Cosa chiedere alla fine?', 'Il passo successivo.', 'Esci sapendo {a:cosa fare a casa} e quando rivedersi.']],
+      r: ['Qual è la domanda che', '{g:dimentichi sempre di fare}?'], c: 'Salva il post per il prossimo appuntamento.', t: ['#primavisita', '#salute', '#prevenzione'], d: MED },
+    { re: /\bdent[ei]\b|\bdentist\w*|spazzolin|\bgengiv\w*|igiene orale/, u: /dentist|odontoiatr/, v: 'DENTI: LE BASI', i: 'dente cuore orologio goccia calendario', h: ['Lavi i denti con forza? Non serve, anzi.', 'Lo spazzolino da solo non arriva dappertutto.', 'Denti puliti davvero: le basi che si saltano.'],
+      p: [['Meglio spazzolare forte?', 'No, con delicatezza.', 'Troppa pressione può {a:irritare le gengive}: contano movimento e tempo.'], ['Quanto a lungo?', 'Circa due minuti.', 'Due volte al giorno, con {b:dentifricio al fluoro}, senza dimenticare l’interno.'], ['E tra un dente e l’altro?', 'Filo o scovolino.', 'Lì le setole {g:non arrivano}: basta una volta al giorno.'], ['Quando andare dal dentista?', 'Prima che faccia male.', 'I controlli servono a trovare i problemi {a:quando sono piccoli}.']],
+      r: ['Il filo interdentale', 'lo usi {g:davvero}?'], c: 'Salva il post e provalo stasera.', t: ['#igieneorale', '#denti', '#prevenzione'], d: 'Informazione generale: non sostituisce il parere del dentista.' },
+
+    { re: /\bcapelli\b|parrucchier|\btinta\b|messa in piega|\bbarbier\w*/, u: /parrucch|barbier|hair/, v: 'CAPELLI: PRIMA DEL TAGLIO', i: 'forbici fotocamera orologio tavolozza goccia', h: ['Dal parrucchiere, una foto vale più di mille parole.', '«Solo una spuntatina»: spiegati meglio così.', 'Vuoi un taglio che ti piaccia anche a casa?'],
+      p: [['Come farsi capire?', 'Porta una foto.', 'Meglio due: una che {a:ti piace} e una che {b:non vuoi}.'], ['Cosa dire subito?', 'Quanto tempo hai al mattino.', 'Il taglio giusto è quello che {g:riesci a gestire} tutti i giorni.'], ['E per il colore?', 'Racconta i trattamenti passati.', 'Tinte e decolorazioni precedenti {a:cambiano il risultato}.'], ['Come farlo durare?', 'Acqua tiepida e calore moderato.', 'Phon e piastra {b:troppo caldi} rovinano i capelli in fretta.']],
+      r: ['Taglio netto', 'o {g:un passo alla volta}?'], c: 'Salva il post per il prossimo appuntamento.', t: ['#capelli', '#parrucchiere', '#haircare'] },
+    { re: /skincare|\bviso\b|estetista/, u: /estetist|centro estetic|skincare/, v: 'PELLE: MENO È MEGLIO', i: 'fiore goccia sole orologio croce', h: ['Skincare in 10 passaggi? Ne bastano 3.', 'Troppi prodotti possono irritare la pelle.', 'La tua routine viso può essere più semplice.'],
+      p: [['Qual è la base?', 'Detergere, idratare, proteggere.', 'Tre gesti fatti {a:ogni giorno} valgono più di dieci fatti ogni tanto.'], ['Il passo che si salta?', 'La protezione solare.', 'Serve {b:anche in città}, non solo al mare.'], ['Come provare un prodotto nuovo?', 'Uno alla volta.', 'Se la pelle reagisce, sai {g:subito quale togliere}.'], ['E se la pelle si arrossa spesso?', 'Fermati e chiedi.', 'Un {a:dermatologo} capisce la causa; altri prodotti possono peggiorare.']],
+      r: ['Quanti prodotti usi', '{g:ogni mattina}?'], c: 'Salva il post e semplifica la tua routine.', t: ['#skincare', '#cura', '#bellezza'], d: MED },
+
+    { re: /vend\w* (?:una |la )?casa|annunci\w* .*casa|agenzia immobiliare/, u: /immobiliar/, v: 'VENDI CASA? PRIMA QUESTO', i: 'casa documento sole fotocamera chat', h: ['Vendi casa? Le foto vengono dopo questi passi.', 'Una casa pronta si vende con meno sorprese.', 'Prima dell’annuncio, controlla i documenti.'],
+      p: [['Da dove si parte?', 'Dai documenti.', 'Planimetria, atto e {a:attestato energetico}: se manca qualcosa, meglio saperlo subito.'], ['Come preparare le stanze?', 'Togli, non aggiungere.', 'Spazi {b:ordinati e luminosi} sembrano più grandi, anche in foto.'], ['Quando fare le foto?', 'Di giorno.', 'Tende aperte e {g:luce naturale}: la prima foto decide se si continua a guardare.'], ['Cosa dire dei difetti?', 'La verità.', 'Un problema detto prima {a:costa meno fiducia} di uno scoperto dopo.']],
+      r: ['Cosa guardi per prima', 'in un {g:annuncio}?'], c: 'Salva il post se stai pensando di vendere.', t: ['#venderecasa', '#immobiliare', '#casa'] },
+    { re: /preventiv|prima di firmare/, u: /avvocat|commercialist|consulen|notai|architett|geometr|idraulic|elettricist|\bimpresa\b|ristrutturaz/, v: 'PRIMA DI FIRMARE', i: 'penna documento calendario bilancia valigetta', h: ['Un buon preventivo risponde a queste domande.', 'Prima di firmare un preventivo, chiedi questo.', 'Il preventivo più basso non è sempre il più economico.'],
+      p: [['Cosa deve esserci scritto?', 'Cosa è incluso e cosa no.', 'Le sorprese arrivano quasi sempre da quello che {a:non è scritto}.'], ['Cosa chiedere sui tempi?', 'Inizio, fine, passaggi.', 'Una {b:data per ogni fase} aiuta tutti a non rincorrersi.'], ['Come confrontarne due?', 'A parità di lavoro.', 'Se le voci sono diverse, {g:non stai confrontando la stessa cosa}.'], ['Cosa preparare tu?', 'Le informazioni che hai già.', 'Documenti e obiettivi chiari rendono la risposta {a:più precisa}.']],
+      r: ['Qual è la voce che', '{g:controlli per prima}?'], c: 'Salva il post per il prossimo preventivo.', t: ['#preventivo', '#consulenza', '#professionisti'] },
+
+
+    { re: /\bgomme\b|pneumatic|\bofficina\b|\bmeccanico\b|tagliando|(?:control|manutenzion|viaggi)\w* .*\bauto\b/, u: /officin|gommist|meccanic|autoripar/, v: 'CONTROLLI CHE CONTANO', i: 'auto occhio termometro notifica attrezzi', h: ['Prima di un viaggio, controlla queste cose.', 'Quella spia accesa non va via da sola.', 'Bastano pochi controlli per partire tranquilli.'],
+      p: [['Cosa guardare per primo?', 'Le gomme.', 'Pressione e {a:battistrada}: sono l’unico contatto con la strada.'], ['La pressione quando si misura?', 'A gomme fredde.', 'Dopo molti chilometri il valore {b:sale} e inganna.'], ['Si è accesa una spia?', 'Leggi il libretto.', 'Se è {g:rossa}, fermati appena è sicuro e chiedi assistenza.'], ['E i freni?', 'Ascoltali.', 'Fischi, vibrazioni o pedale {a:diverso dal solito} meritano un controllo subito.']],
+      r: ['Da quanto non controlli', '{g:le gomme}?'], c: 'Salva il post prima della prossima partenza.', t: ['#manutenzione', '#sicurezza', '#officina'] },
+    { re: /^(?!.*(?:cibo|crocchett|aliment|vaccin|razz)).*\bcan[ei]\b/, u: /toelett|veterin|\bcani\b|cinofil|educator/, v: 'IL TUO CANE TI PARLA', i: 'zampa notifica cuore occhio croce', h: ['Il tuo cane sbadiglia? Forse non ha sonno.', 'Il cane non fa i dispetti: ti sta dicendo qualcosa.', 'Tre segnali del cane che si notano poco.'],
+      p: [['Sbadiglia spesso?', 'Può essere disagio.', 'Fuori dal momento della nanna è spesso un segnale di {a:tensione}.'], ['Gira la testa o si lecca il naso?', 'Ti chiede spazio.', 'Fermati un attimo e {b:lascia che si avvicini lui}.'], ['Scodinzola: è felice?', 'Non sempre.', 'Guarda {g:tutto il corpo}: se è rigido, meglio dargli tempo.'], ['Cambia all’improvviso?', 'Chiedi al veterinario.', 'Un comportamento nuovo può nascondere {a:un dolore}.']],
+      r: ['Qual è il segnale', 'che il tuo cane {g:fa sempre}?'], c: 'Condividi il post con chi ha un cane.', t: ['#cani', '#comportamento', '#animali'] },
+
+    { re: /^come (?:scegliere|si sceglie|scelgo)|quale .*(?:scegliere|comprare)/, v: 'COME SCEGLIERE BENE', i: 'ricerca orologio bilancia chat scudo', h: ['Stai per scegliere? Fermati a queste domande.', 'Scegliere bene comincia prima di guardare i prezzi.', 'Indeciso tra tante opzioni? Parti da qui.'],
+      p: [['Da dove si parte?', 'Da come lo userai.', 'Scrivi {a:quando e quanto} ti servirà: metà delle opzioni sparisce da sola.'], ['Come confrontare?', 'Con gli stessi criteri.', 'Scegline {b:tre che contano per te} e ignora il resto.'], ['Cosa chiedere a chi vende?', 'I limiti, non solo i pregi.', 'Chi ti dice {g:per chi non va bene} ti sta aiutando davvero.'], ['E dopo l’acquisto?', 'Informati prima.', 'Cambio, garanzia e assistenza si chiedono {a:prima di pagare}.']],
+      r: ['Qual è la cosa', 'che per te {g:conta di più}?'], c: 'Salva il post per quando dovrai scegliere.', t: ['#consigli', '#acquisti'] },
+  ]
+  /** The advice that answers a topic, or null: single words, history and definitions are left to the encyclopedia. */
+  function pickGuide(topic) {
+    var t = norm(topic)
+    if (t.indexOf(' ') < 0 || /\b(?:storia|origin\w*|etimolog\w*|significat\w*|inventat\w*|cos e|chi era)\b/.test(t)) return null
+    for (var i = 0; i < GUIDES.length; i++) if (norm(GUIDES[i].v.replace(/^# /, '')) === t) return GUIDES[i] // its own title, suggested by the app
+    for (i = 0; i < GUIDES.length; i++) if (GUIDES[i].re.test(t)) return GUIDES[i]
+    return null
+  }
+  /** Ready posts for a trade ("ristorante, cucina bolognese"), no figures and no claims about the shop: the 30-day plan uses them. */
+  function guidesFor(about) {
+    var t = norm(about)
+    return GUIDES.filter(function (g) { return g.u && g.u.test(t) }).map(function (g) {
+      return { title: g.v.replace(/^# /, ''), text: guidePost(g, g.p.length) }
+    })
+  }
+  var guideLine = function (p) { return p[0] + ' ' + p[1] + ' ' + unmk(p[2]) }
+  function guidePost(g, n) {
+    return [g.h[0].replace('#', n), g.p.slice(0, n).map(function (p, k) { return (k + 1) + '. ' + guideLine(p) }).join('\n\n'), g.d || '', g.c, g.t.join(' ')].filter(Boolean).join('\n\n')
+  }
+  function fromGuide(g, topic, opts) {
+    var seed = Math.abs(Math.floor(num(opts.seed, 0))) || 0, kind = opts.kind || 'reel', brand = str(obj(opts.brand).name, 28) || 'Studio'
+    var asked = figures(topic).count, n = asked >= 2 ? Math.min(asked, g.p.length) : g.p.length, spoken = Math.min(n, 3) // a reel stays around 35 s
+    var video = kind === 'reel' || kind === 'storia', hash = function (s) { return s.replace('#', video ? spoken : n) }
+    var hook = hash(g.h[seed % g.h.length]), icons = g.i.split(' ')
+    var pts = g.p.slice(0, n)
+    if (video && !asked && seed) pts = pts.slice(seed % n).concat(pts.slice(0, seed % n)) // another version shows another point
+    var config = validate(Object.assign({
+      format: opts.format, mode: g.m || 'explainer', editorial: true, sector: g.v.replace(/# /, ''), brand: { name: brand }, headerSubtitle: '',
+      intro: { icon: icons[0], title: g.v.replace('#', spoken), subtitle: '', description: hook, speech: hook },
+      chapters: pts.slice(0, spoken).map(function (p, k) { // one icon each: other layouts add things the text does not say
+        return Object.assign({ accent: k % 2 ? 'b' : 'a', pill: '', q: p[0], title: p[1], html: mk(p[2]), speech: guideLine(p) }, g.m !== 'list' ? { icons: [icons[g.p.indexOf(p) + 1]], layout: 'eroe' } : { big: String(k + 1), caption: p[1].replace(/\.$/, '') })
+      }),
+      provocation: { line1: mk(g.r[0]), line2: mk(g.r[1]), speech: g.r[0] + ' ' + unmk(g.r[1]) },
+      cta: { compact: true, badge: 'TOCCA A TE', subtitle: g.c.replace('il post', 'il reel'), button: /^Condividi/.test(g.c) ? 'Condividi il reel' : /^Scrivici/.test(g.c) ? 'Scrivici' : 'Salva il reel', speech: g.c.replace('il post', 'il reel') },
+      disclaimer: g.d || false,
+    }, opts.palette ? { palette: opts.palette } : {}))
+    var facts = pts.map(guideLine), draft = researchedDraft(kind, hook, facts.concat(g.c), config, brand, 0)
+    draft.titles = g.h.map(function (_, k) { return hash(g.h[(seed + k) % g.h.length]) })
+    if (kind === 'post' || kind === 'caption') draft.body = facts.map(function (x, k) { return (k + 1) + '. ' + x }).join('\n\n')
+    if (g.d && draft.body) draft.body += '\n\n' + g.d
+    if (draft.hashtags.length) draft.hashtags = g.t.concat(hashtagsFor(brand, brand).slice(-1)).filter(function (x, i, a) { return a.indexOf(x) === i })
+    return { config: config, draft: draft, facts: facts }
+  }
+
   /* ---------- samples: one per mode (presets in the editor, data for selfCheck) ---------- */
   var SAMPLES = {
     race: RACE_SAMPLE,
@@ -4051,6 +4198,17 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
     var fb = fromBeats({ title: 'ETF: distribuzione o accumulo?', brand: { name: 'Yourv€$t' }, beats: [{ text: 'ETF a distribuzione o ad accumulo?', screen: 'Quale scegli?' }, { text: 'Un ETF a distribuzione ti paga i dividendi', screen: 'Distribuzione' }, { text: 'Un ETF ad accumulo reinveste i dividendi', screen: 'Accumulo' }, { text: 'Prova Yourvest, link in bio', screen: 'Link in bio' }] })
     ok(fb.mode === 'explainer' && fb.chapters.length === 2 && fb.chapters[0].scene === 'distribuzione' && fb.chapters[1].scene === 'accumulo' && fb.cta.speech.indexOf('Prova') === 0, 'fromBeats: ' + JSON.stringify(fb.chapters.map(function (x) { return x.scene })))
     ok(parseBig('+1.153,8%').v === 1153.8 && parseBig('€14.216').v === 14216 && parseBig('-25%').pre === '-' && parseBig('niente') === null, 'parseBig')
+    // guides: [topic, expected title ('' = none: left to the encyclopedia)]
+    ;[['tagliatelle al ragù fatte a mano', 'PASTA FATTA A MANO'], ['app per gestire i turni di un bar', 'L’APP GIUSTA PER TE'], ['organizzare i turni del personale', 'TURNI SENZA CAOS'], ['lampade artigianali in vetro soffiato', 'FATTO A MANO'], ['come scegliere la lampada per il soggiorno', 'LA LUCE GIUSTA'],
+      ['3 errori nello squat', '# ERRORI NELLO SQUAT'], ['bolletta della luce', ''], ['studenti fuori sede', ''], ['riscaldamento a pavimento', ''], ['birra artigianale', ''], ['storia della pizza napoletana', ''], ['Caffè', '']].forEach(function (x) {
+      var g = pickGuide(x[0]); ok((g ? g.v : '') === x[1], 'guide for ' + x[0] + ': ' + (g && g.v))
+    })
+    GUIDES.forEach(function (g) {
+      ok(g.h.length === 3 && g.p.length === 4 && g.c && g.t.length && !/€|%|\bgratis\b|sconto/i.test(JSON.stringify([g.h, g.p, g.c])), 'guide complete, no prices: ' + g.v)
+      var ids = g.i.split(' '); ok(ids.length === 5 && ids.every(function (id) { return ICONS[id] }), 'guide icons: ' + g.v)
+    })
+    GUIDES.forEach(function (g) { ok(pickGuide(g.v.replace(/^# /, '').toLowerCase()) === g, 'a guide answers to its own title: ' + g.v) })
+    ok(guidesFor('ristorante cucina bolognese').length >= 3 && !guidesFor('studio fotografico').length, 'guides by trade')
     // fromTopic: [topic, expected entry id (null = generic), expected mode]; typos and a non-finance topic included
     var TOPICS = [
       ['differenza tra TER 0,15% e 1,5%', 'ter', 'race'], ['ETF a distribuzione o accumulo', 'distacc', 'explainer'], ['5 errori da evitare quando investi', 'errori', 'list'],
@@ -4145,7 +4303,7 @@ button[aria-pressed=true]{border-color:#5eead4;color:#a6fdec}a{color:#a5e5f7;ove
   var api = {
     version: 2, formats: FORMATS, modes: MODES, modeNames: MODE_NAME,
     scenes: IDS.map(function (id) { return { id: id, name: META[id][0] } }),
-    validate: validate, plan: plan, draw: draw, locate: locate, fromBeats: fromBeats, fromTopic: fromTopic, briefLines: briefLines, researchURL: researchURL, detailURL: detailURL, fromResearch: fromResearch, fromBrief: fromBrief, standaloneHtml: standaloneHtml, mountStandalone: mountStandalone, validateDirection: validateDirection, guess: guess, numberIn: numberIn, plain: plain,
+    validate: validate, plan: plan, draw: draw, locate: locate, fromBeats: fromBeats, fromTopic: fromTopic, guidesFor: guidesFor, briefLines: briefLines, researchURL: researchURL, detailURL: detailURL, fromResearch: fromResearch, fromBrief: fromBrief, standaloneHtml: standaloneHtml, mountStandalone: mountStandalone, validateDirection: validateDirection, guess: guess, numberIn: numberIn, plain: plain,
     samples: SAMPLES, selfCheck: selfCheck, catalog: catalog,
     icons: Object.keys(ICONS), layouts: Object.keys(LAYOUTS).map(function (id) { return { id: id, name: LAYOUTS[id][0] } }),
     domains: Object.keys(DOMAINS).map(function (id) { return { id: id, name: DOMAINS[id][0] } }),
